@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎨 神秘森林大冒險｜Scratch .sprite3 & .sb3 產生器</title>
+    <!-- 載入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 載入 JSZip 用於打包標準 Scratch 3.0 (.sprite3 / .sb3) 檔案 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <!-- 載入 Google Fonts: Noto Sans TC -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+            background-color: #071917;
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.18), transparent 40%),
+                radial-gradient(circle at 85% 20%, rgba(251, 191, 36, 0.14), transparent 40%),
+                radial-gradient(#12332e 1.2px, transparent 1.2px);
+            background-size: 100% 100%, 100% 100%, 24px 24px;
+        }
+        .checker-bg {
+            background-color: #1e293b;
+            background-image:
+                linear-gradient(45deg, #0f172a 25%, transparent 25%),
+                linear-gradient(-45deg, #0f172a 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, #0f172a 75%),
+                linear-gradient(-45deg, transparent 75%, #0f172a 75%);
+            background-size: 16px 16px;
+            background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
+        }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col">
+
+    <!-- 提示訊息 Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm px-5 py-3.5 rounded-2xl shadow-2xl border-2 font-bold text-sm transition-all"></div>
+
+    <!-- 頂部標題與一鍵打包區 -->
+    <header class="bg-gradient-to-r from-[#051a17] via-[#0c2d29] to-[#132a42] border-b-2 border-amber-400/70 shadow-xl sticky top-0 z-30 backdrop-blur">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-300 via-emerald-400 to-teal-500 text-slate-950 flex items-center justify-center text-2xl shadow-lg border-2 border-white shrink-0">
+                    🎨
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-[11px] font-black bg-amber-400 text-slate-950 px-2.5 py-0.5 rounded-full">Scratch 3.0 專用素材工具</span>
+                        <span class="text-xs text-emerald-300 font-bold">已自動對齊中心點・面朝右・全中文命名</span>
+                    </div>
+                    <h1 class="text-lg sm:text-2xl font-black text-white mt-0.5">《神秘森林大冒險》.sprite3 / .sb3 產生器</h1>
+                </div>
+            </div>
+
+            <!-- 一鍵下載完整公版專案 .sb3 -->
+            <button onclick="downloadFullSb3()" class="w-full md:w-auto flex items-center justify-center gap-2 bg-gradient-to-r from-amber-400 via-yellow-400 to-emerald-400 hover:opacity-95 active:scale-95 text-slate-950 font-black px-6 py-3 rounded-2xl shadow-xl transition-all cursor-pointer text-sm sm:text-base shrink-0">
+                <span>📦</span> 一鍵下載完整公版專案 (.sb3)
+            </button>
+        </div>
+    </header>
+
+    <!-- 主要內容區 -->
+    <main class="max-w-6xl w-full mx-auto px-4 py-6 space-y-8 flex-1">
+
+        <!-- 使用說明卡片 -->
+        <div class="bg-[#0b2321]/90 border border-emerald-500/40 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="space-y-1 text-xs sm:text-sm text-emerald-100 leading-relaxed">
+                <div class="font-black text-amber-300 text-sm sm:text-base">💡 怎麼匯入 Scratch 3.0 使用？</div>
+                <p>1. <strong>直接開工（最推薦）</strong>：點右上角「📦 一鍵下載完整公版專案 (.sb3)」，在 Scratch 點選 <strong>檔案 → 從你的電腦挑選</strong>，6 個角色與 5 張背景就會一次全部就位！</p>
+                <p>2. <strong>單獨匯入角色</strong>：點下方任一角色卡片的「⬇️ 下載 .sprite3」，在 Scratch 右下角角色區點選 <strong>上傳角色</strong> 即可匯入該角色與其所有造型。</p>
+            </div>
+        </div>
+
+        <!-- 區塊一：6 個角色 (.sprite3) 預覽與下載 -->
+        <section class="space-y-4">
+            <div class="flex items-center justify-between">
+                <h2 class="text-xl font-black text-amber-300 flex items-center gap-2">
+                    <span>🧙‍♂️</span> 角色素材區（共 6 個 .sprite3 檔案）
+                </h2>
+                <span class="text-xs text-slate-400 font-bold">程式積木區皆保持空白，可直接給學生挑戰</span>
+            </div>
+            <div id="sprites-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- 由 JS 動態產生 6 張角色卡片 -->
+            </div>
+        </section>
+
+        <!-- 區塊二：5 張舞台背景預覽 -->
+        <section class="space-y-4">
+            <div class="flex items-center justify-between">
+                <h2 class="text-xl font-black text-emerald-300 flex items-center gap-2">
+                    <span>🖼️</span> 舞台背景區（已自動打包進 .sb3，共 5 張）
+                </h2>
+                <span class="text-xs text-slate-400 font-bold">標準 480×360 比例・可單獨下載 SVG</span>
+            </div>
+            <div id="backdrops-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- 由 JS 動態產生 5 張背景卡片 -->
+            </div>
+        </section>
+    </main>
+
+    <footer class="text-center py-5 text-xs text-emerald-200/50 border-t border-emerald-950">
+        國小五年級期末 Scratch 程式能力認證｜《神秘森林大冒險》標準 Scratch 3.0 向量素材產生器
+    </footer>
+
+    <script>
+        // =========================================================================
+        // 1. 純 JavaScript RFC 1321 MD5 雜湊實作（直接對 Uint8Array 計算，確保與 ZIP 內位元組 100% 一致）
+        // =========================================================================
+        const MD5_S = [
+            7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22,
+            5,  9, 14, 20, 5,  9, 14, 20, 5,  9, 14, 20, 5,  9, 14, 20,
+            4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23,
+            6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21
+        ];
+        const MD5_K = Array.from({ length: 64 }, (_, i) => Math.floor(Math.abs(Math.sin(i + 1)) * 0x100000000) >>> 0);
+
+        function md5Bytes(bytes) {
+            const origLen = bytes.length;
+            const bitLen = origLen * 8;
+            const paddedLen = Math.ceil((origLen + 9) / 64) * 64;
+            const buf = new Uint8Array(paddedLen);
+            buf.set(bytes);
+            buf[origLen] = 0x80;
+
+            const view = new DataView(buf.buffer);
+            view.setUint32(paddedLen - 8, bitLen >>> 0, true);
+            view.setUint32(paddedLen - 4, Math.floor(bitLen / 0x100000000) >>> 0, true);
+
+            let a0 = 0x67452301;
+            let b0 = 0xefcdab89;
+            let c0 = 0x98badcfe;
+            let d0 = 0x10325476;
+
+            for (let offset = 0; offset < paddedLen; offset += 64) {
+                const M = new Uint32Array(16);
+                for (let j = 0; j < 16; j++) {
+                    M[j] = view.getUint32(offset + j * 4, true);
+                }
+
+                let A = a0, B = b0, C = c0, D = d0;
+                for (let i = 0; i < 64; i++) {
+                    let F, g;
+                    if (i < 16) {
+                        F = (B & C) | ((~B) & D);
+                        g = i;
+                    } else if (i < 32) {
+                        F = (D & B) | ((~D) & C);
+                        g = (5 * i + 1) % 16;
+                    } else if (i < 48) {
+                        F = B ^ C ^ D;
+                        g = (3 * i + 5) % 16;
+                    } else {
+                        F = C ^ (B | (~D));
+                        g = (7 * i) % 16;
+                    }
+                    F = (F + A + MD5_K[i] + M[g]) >>> 0;
+                    A = D;
+                    D = C;
+                    C = B;
+                    const s = MD5_S[i];
+                    B = (B + ((F << s) | (F >>> (32 - s)))) >>> 0;
+                }
+                a0 = (a0 + A) >>> 0;
+                b0 = (b0 + B) >>> 0;
+                c0 = (c0 + C) >>> 0;
+                d0 = (d0 + D) >>> 0;
+            }
+
+            const toHex = (n) => {
+                let hex = '';
+                for (let i = 0; i < 4; i++) {
+                    hex += ((n >>> (i * 8)) & 0xff).toString(16).padStart(2, '0');
+                }
+                return hex;
+            };
+            return toHex(a0) + toHex(b0) + toHex(c0) + toHex(d0);
+        }
+
+        function strToBytes(str) {
+            return new TextEncoder().encode(str);
+        }
+
+        // =========================================================================
+        // 2. 全套 6 個角色與 5 張舞台背景 SVG 向量素材定義（皆已對齊中心點與面向右）
+        // =========================================================================
+        const SPRITE_DEFS = [
+            {
+                id: 'hero',
+                name: '勇者',
+                tierNote: '01 銅級起｜左右翻轉・面向右',
+                x: -180, y: 0, size: 80, direction: 90, visible: true, rotationStyle: 'left-right',
+                costumes: [
+                    {
+                        name: '正常',
+                        width: 64, height: 64,
+                        svg: `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <path d="M16 30 L8 54 L28 48 Z" fill="#ef4444" stroke="#991b1b" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="20" y="29" width="24" height="23" rx="7" fill="#10b981" stroke="#065f46" stroke-width="2.5"/>
+  <rect x="20" y="40" width="24" height="5" fill="#78350f"/>
+  <rect x="29" y="39" width="6" height="7" rx="1.5" fill="#fbbf24"/>
+  <circle cx="32" cy="20" r="13" fill="#fde68a" stroke="#92400e" stroke-width="2.5"/>
+  <path d="M15 16 Q32 1 49 16 Z" fill="#059669" stroke="#064e3b" stroke-width="2.5"/>
+  <rect x="13" y="14" width="38" height="4.5" rx="2" fill="#fbbf24" stroke="#92400e" stroke-width="1.2"/>
+  <circle cx="36" cy="20" r="2.3" fill="#1e293b"/>
+  <circle cx="42" cy="20" r="2.3" fill="#1e293b"/>
+  <path d="M35 25 Q39 28.5 42.5 25" fill="none" stroke="#92400e" stroke-width="2" stroke-linecap="round"/>
+  <line x1="45" y1="39" x2="58" y2="25" stroke="#cbd5e1" stroke-width="4.5" stroke-linecap="round"/>
+  <line x1="44" y1="33" x2="51" y2="40" stroke="#fbbf24" stroke-width="3.5" stroke-linecap="round"/>
+</svg>`
+                    },
+                    {
+                        name: '無敵',
+                        width: 64, height: 64,
+                        svg: `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <circle cx="32" cy="32" r="30" fill="#fef08a" fill-opacity="0.35" stroke="#fbbf24" stroke-width="3" stroke-dasharray="6 3"/>
+  <path d="M16 30 L8 54 L28 48 Z" fill="#f97316" stroke="#9a3412" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="20" y="29" width="24" height="23" rx="7" fill="#38bdf8" stroke="#0369a1" stroke-width="2.5"/>
+  <rect x="20" y="40" width="24" height="5" fill="#fbbf24"/>
+  <circle cx="32" cy="20" r="13" fill="#fef3c7" stroke="#b45309" stroke-width="2.5"/>
+  <path d="M15 16 Q32 1 49 16 Z" fill="#f59e0b" stroke="#92400e" stroke-width="2.5"/>
+  <rect x="13" y="14" width="38" height="4.5" rx="2" fill="#ffffff" stroke="#b45309" stroke-width="1.2"/>
+  <circle cx="36" cy="20" r="2.3" fill="#0f172a"/>
+  <circle cx="42" cy="20" r="2.3" fill="#0f172a"/>
+  <path d="M35 25 Q39 28.5 42.5 25" fill="none" stroke="#92400e" stroke-width="2" stroke-linecap="round"/>
+  <line x1="45" y1="39" x2="58" y2="25" stroke="#fde047" stroke-width="5" stroke-linecap="round"/>
+</svg>`
+                    }
+                ]
+            },
+            {
+                id: 'treasure',
+                name: '寶物',
+                tierNote: '02 銀級／05 鑽石／08 傳說（含 5 種造型）',
+                x: 0, y: 0, size: 70, direction: 90, visible: true, rotationStyle: 'all around',
+                costumes: [
+                    {
+                        name: '金幣',
+                        width: 56, height: 56,
+                        svg: `<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 56 56">
+  <circle cx="28" cy="28" r="23" fill="#f59e0b" stroke="#92400e" stroke-width="3"/>
+  <circle cx="28" cy="28" r="17" fill="#fde047" stroke="#d97706" stroke-width="2"/>
+  <polygon points="28,15 31.5,23.5 40.5,24 33.5,30 35.5,39 28,34 20.5,39 22.5,30 15.5,24 24.5,23.5" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/>
+</svg>`
+                    },
+                    {
+                        name: '鑽石',
+                        width: 56, height: 56,
+                        svg: `<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 56 56">
+  <polygon points="28,4 50,21 28,52 6,21" fill="#38bdf8" stroke="#0369a1" stroke-width="3" stroke-linejoin="round"/>
+  <polygon points="28,4 39,21 28,52 17,21" fill="#bae6fd" fill-opacity="0.7"/>
+  <line x1="6" y1="21" x2="50" y2="21" stroke="#0284c7" stroke-width="2.5"/>
+  <polygon points="28,4 39,21 17,21" fill="#ffffff" fill-opacity="0.65"/>
+</svg>`
+                    },
+                    {
+                        name: '陷阱',
+                        width: 56, height: 56,
+                        svg: `<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 56 56">
+  <circle cx="26" cy="33" r="18" fill="#1e293b" stroke="#0f172a" stroke-width="3"/>
+  <rect x="21" y="12" width="10" height="7" rx="2" fill="#475569" stroke="#0f172a" stroke-width="2"/>
+  <path d="M26 12 Q34 4 44 10" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="45" cy="11" r="5" fill="#ef4444"/>
+  <circle cx="45" cy="11" r="2.5" fill="#fde047"/>
+  <circle cx="20" cy="27" r="4" fill="#64748b" fill-opacity="0.6"/>
+</svg>`
+                    },
+                    {
+                        name: '秘境鑰匙',
+                        width: 56, height: 56,
+                        svg: `<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 56 56">
+  <circle cx="17" cy="28" r="11" fill="#fbbf24" stroke="#92400e" stroke-width="3"/>
+  <circle cx="17" cy="28" r="4.5" fill="#fef9c3" stroke="#92400e" stroke-width="2"/>
+  <rect x="27" y="24" width="24" height="8" rx="3" fill="#fbbf24" stroke="#92400e" stroke-width="2.5"/>
+  <rect x="37" y="31" width="5" height="9" rx="1.5" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>
+  <rect x="44" y="31" width="5" height="12" rx="1.5" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>
+</svg>`
+                    },
+                    {
+                        name: '星光寶石',
+                        width: 56, height: 56,
+                        svg: `<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 56 56">
+  <polygon points="28,3 35,20 53,22 39,34 43,52 28,42 13,52 17,34 3,22 21,20" fill="#c084fc" stroke="#6b21a8" stroke-width="3" stroke-linejoin="round"/>
+  <polygon points="28,11 32,22 43,24 35,31 37,42 28,36 19,42 21,31 13,24 24,22" fill="#f3e8ff" fill-opacity="0.65"/>
+</svg>`
+                    }
+                ]
+            },
+            {
+                id: 'obstacle',
+                name: '障礙物',
+                tierNote: '03 金級起（岩石＋毒草）',
+                x: 0, y: -70, size: 75, direction: 90, visible: true, rotationStyle: 'all around',
+                costumes: [
+                    {
+                        name: '岩石',
+                        width: 64, height: 64,
+                        svg: `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <polygon points="10,50 6,30 20,14 44,12 58,28 54,50" fill="#64748b" stroke="#334155" stroke-width="3" stroke-linejoin="round"/>
+  <polygon points="20,14 44,12 40,28 16,28" fill="#94a3b8"/>
+  <path d="M26 30 L34 40 L30 48" fill="none" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/>
+</svg>`
+                    },
+                    {
+                        name: '毒草',
+                        width: 64, height: 64,
+                        svg: `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <circle cx="32" cy="34" r="20" fill="#15803d" stroke="#14532d" stroke-width="3"/>
+  <polygon points="32,4 26,18 38,18" fill="#a855f7" stroke="#581c87" stroke-width="2"/>
+  <polygon points="6,26 20,22 18,34" fill="#a855f7" stroke="#581c87" stroke-width="2"/>
+  <polygon points="58,26 44,22 46,34" fill="#a855f7" stroke="#581c87" stroke-width="2"/>
+  <polygon points="16,56 22,43 31,49" fill="#a855f7" stroke="#581c87" stroke-width="2"/>
+  <polygon points="48,56 42,43 33,49" fill="#a855f7" stroke="#581c87" stroke-width="2"/>
+  <circle cx="26" cy="31" r="3" fill="#e9d5ff"/>
+  <circle cx="38" cy="37" r="3.5" fill="#e9d5ff"/>
+</svg>`
+                    }
+                ]
+            },
+            {
+                id: 'exit',
+                name: '出口',
+                tierNote: '03 金級起（鎖住＋開啟傳送門）',
+                x: 190, y: 0, size: 80, direction: 90, visible: true, rotationStyle: 'all around',
+                costumes: [
+                    {
+                        name: '開啟',
+                        width: 72, height: 72,
+                        svg: `<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 72 72">
+  <circle cx="36" cy="36" r="32" fill="#0d9488" fill-opacity="0.25" stroke="#fbbf24" stroke-width="5" stroke-dasharray="10 5"/>
+  <circle cx="36" cy="36" r="23" fill="#2dd4bf" stroke="#0f766e" stroke-width="3"/>
+  <circle cx="36" cy="36" r="13" fill="#fef08a"/>
+  <polygon points="36,26 39,33 46,36 39,39 36,46 33,39 26,36 33,33" fill="#ffffff"/>
+</svg>`
+                    },
+                    {
+                        name: '鎖住',
+                        width: 72, height: 72,
+                        svg: `<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 72 72">
+  <circle cx="36" cy="36" r="31" fill="#334155" stroke="#64748b" stroke-width="4"/>
+  <path d="M26 34 L26 26 Q26 16 36 16 Q46 16 46 26 L46 34" fill="none" stroke="#cbd5e1" stroke-width="5" stroke-linecap="round"/>
+  <rect x="21" y="32" width="30" height="24" rx="5" fill="#94a3b8" stroke="#1e293b" stroke-width="3"/>
+  <circle cx="36" cy="42" r="3.5" fill="#1e293b"/>
+  <rect x="34.5" y="43" width="3" height="7" rx="1" fill="#1e293b"/>
+</svg>`
+                    }
+                ]
+            },
+            {
+                id: 'start_btn',
+                name: '開始按鈕',
+                tierNote: '04 鉑金級起（預設先隱藏，不干擾銅～金級）',
+                x: 0, y: -45, size: 100, direction: 90, visible: false, rotationStyle: 'all around',
+                costumes: [
+                    {
+                        name: '開始冒險',
+                        width: 160, height: 56,
+                        svg: `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="56" viewBox="0 0 160 56">
+  <rect x="4" y="4" width="152" height="48" rx="16" fill="#10b981" stroke="#fef08a" stroke-width="4"/>
+  <rect x="8" y="8" width="144" height="18" rx="10" fill="#34d399" fill-opacity="0.45"/>
+  <text x="80" y="36" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="bold" fill="#ffffff">▶ 開始冒險</text>
+</svg>`
+                    }
+                ]
+            },
+            {
+                id: 'monster',
+                name: '怪物',
+                tierNote: '04 鉑金／06 大師起｜左右翻轉・面向右',
+                x: 140, y: 95, size: 80, direction: 90, visible: true, rotationStyle: 'left-right',
+                costumes: [
+                    {
+                        name: '巡邏',
+                        width: 64, height: 64,
+                        svg: `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <polygon points="18,18 12,5 26,15" fill="#fbbf24" stroke="#92400e" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="46,18 52,5 38,15" fill="#fbbf24" stroke="#92400e" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="12" y="15" width="40" height="38" rx="14" fill="#9333ea" stroke="#4c1d95" stroke-width="3"/>
+  <circle cx="34" cy="30" r="6" fill="#ffffff" stroke="#4c1d95" stroke-width="1.5"/>
+  <circle cx="46" cy="30" r="5.5" fill="#ffffff" stroke="#4c1d95" stroke-width="1.5"/>
+  <circle cx="36" cy="30" r="2.6" fill="#1e1b4b"/>
+  <circle cx="48" cy="30" r="2.4" fill="#1e1b4b"/>
+  <path d="M28 42 L33 39 L38 42 L43 39 L47 42" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>`
+                    },
+                    {
+                        name: '追蹤',
+                        width: 64, height: 64,
+                        svg: `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <polygon points="18,18 10,4 27,15" fill="#fde047" stroke="#991b1b" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="46,18 54,4 37,15" fill="#fde047" stroke="#991b1b" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="12" y="15" width="40" height="38" rx="14" fill="#e11d48" stroke="#881337" stroke-width="3"/>
+  <circle cx="34" cy="30" r="6" fill="#fef08a" stroke="#881337" stroke-width="1.5"/>
+  <circle cx="46" cy="30" r="5.5" fill="#fef08a" stroke="#881337" stroke-width="1.5"/>
+  <circle cx="36.5" cy="30" r="2.8" fill="#dc2626"/>
+  <circle cx="48.5" cy="30" r="2.6" fill="#dc2626"/>
+  <line x1="27" y1="22" x2="38" y2="26" stroke="#4c0519" stroke-width="3" stroke-linecap="round"/>
+  <line x1="51" y1="22" x2="41" y2="26" stroke="#4c0519" stroke-width="3" stroke-linecap="round"/>
+  <path d="M28 43 Q38 37 47 43" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round"/>
+</svg>`
+                    }
+                ]
+            }
+        ];
+
+        const BACKDROP_DEFS = [
+            {
+                name: '森林第1關',
+                desc: '01 銅級起｜明亮森林外圍地圖',
+                svg: `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360" viewBox="0 0 480 360">
+  <rect width="480" height="360" fill="#d1fae5"/>
+  <path d="M 0 185 Q 130 140 240 185 T 480 185" fill="none" stroke="#fef3c7" stroke-width="64" stroke-linecap="round"/>
+  <g fill="#059669"><polygon points="45,25 18,75 72,75"/><rect x="40" y="75" width="10" height="16" fill="#78350f"/></g>
+  <g fill="#047857"><polygon points="425,30 395,85 455,85"/><rect x="420" y="85" width="10" height="16" fill="#78350f"/></g>
+  <g fill="#047857"><polygon points="70,255 42,305 98,305"/><rect x="65" y="305" width="10" height="16" fill="#78350f"/></g>
+  <g fill="#059669"><polygon points="395,250 365,305 425,305"/><rect x="390" y="305" width="10" height="16" fill="#78350f"/></g>
+  <circle cx="150" cy="65" r="5" fill="#fb7185"/><circle cx="320" cy="295" r="5" fill="#fbbf24"/>
+</svg>`
+            },
+            {
+                name: '森林第2關',
+                desc: '07 王者級｜暗影迷霧深林地圖',
+                svg: `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360" viewBox="0 0 480 360">
+  <rect width="480" height="360" fill="#1e1b4b"/>
+  <circle cx="80" cy="50" r="2.5" fill="#e0e7ff"/><circle cx="240" cy="35" r="3" fill="#fde047"/>
+  <circle cx="400" cy="65" r="2.5" fill="#c084fc"/>
+  <path d="M 0 180 Q 120 230 240 180 T 480 180" fill="none" stroke="#312e81" stroke-width="66" stroke-linecap="round"/>
+  <g fill="#3b0764"><polygon points="55,35 25,90 85,90"/><rect x="50" y="90" width="10" height="16" fill="#1e1b4b"/></g>
+  <g fill="#4c1d95"><polygon points="420,40 390,95 450,95"/><rect x="415" y="95" width="10" height="16" fill="#1e1b4b"/></g>
+  <g fill="#3b0764"><polygon points="65,245 35,300 95,300"/></g>
+  <g fill="#4c1d95"><polygon points="410,245 380,300 440,300"/></g>
+</svg>`
+            },
+            {
+                name: '開始畫面',
+                desc: '04 鉑金級｜遊戲主封面背景',
+                svg: `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360" viewBox="0 0 480 360">
+  <rect width="480" height="360" fill="#064e3b"/>
+  <rect x="20" y="20" width="440" height="320" rx="22" fill="none" stroke="#fbbf24" stroke-width="5"/>
+  <text x="240" y="115" text-anchor="middle" font-family="sans-serif" font-size="38" font-weight="bold" fill="#fde047">神秘森林大冒險</text>
+  <text x="240" y="155" text-anchor="middle" font-family="sans-serif" font-size="16" font-weight="bold" fill="#a7f3d0">收集寶物・閃避怪物・解鎖傳說出口</text>
+</svg>`
+            },
+            {
+                name: '過關勝利',
+                desc: '03 金級起｜過關慶祝背景',
+                svg: `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360" viewBox="0 0 480 360">
+  <rect width="480" height="360" fill="#0f766e"/>
+  <circle cx="90" cy="80" r="14" fill="#fbbf24" fill-opacity="0.5"/>
+  <circle cx="390" cy="95" r="18" fill="#34d399" fill-opacity="0.5"/>
+  <circle cx="120" cy="285" r="12" fill="#f472b6" fill-opacity="0.5"/>
+  <circle cx="370" cy="275" r="16" fill="#fde047" fill-opacity="0.5"/>
+  <text x="240" y="170" text-anchor="middle" font-family="sans-serif" font-size="48" font-weight="bold" fill="#fde047">過關勝利！</text>
+  <text x="240" y="218" text-anchor="middle" font-family="sans-serif" font-size="18" font-weight="bold" fill="#ffffff">恭喜勇者完成神秘森林冒險！</text>
+</svg>`
+            },
+            {
+                name: '挑戰失敗',
+                desc: '04 鉑金級｜生命值歸零背景',
+                svg: `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360" viewBox="0 0 480 360">
+  <rect width="480" height="360" fill="#4c0519"/>
+  <rect x="24" y="24" width="432" height="312" rx="20" fill="none" stroke="#fb7185" stroke-width="4" stroke-dasharray="10 6"/>
+  <text x="240" y="170" text-anchor="middle" font-family="sans-serif" font-size="48" font-weight="bold" fill="#fda4af">挑戰失敗</text>
+  <text x="240" y="218" text-anchor="middle" font-family="sans-serif" font-size="18" font-weight="bold" fill="#fecdd3">按下綠旗再挑戰一次吧！</text>
+</svg>`
+            }
+        ];
+
+        // =========================================================================
+        // 3. 建立標準 Scratch 3.0 Costume / Target JSON 與下載函式
+        // =========================================================================
+        function showToast(msg, type = 'success') {
+            const el = document.getElementById('toast');
+            const cls = type === 'error'
+                ? 'bg-rose-900/95 border-rose-400 text-rose-100'
+                : 'bg-emerald-900/95 border-emerald-400 text-emerald-100';
+            el.className = `fixed bottom-5 right-5 z-50 max-w-sm px-5 py-3.5 rounded-2xl shadow-2xl border-2 font-bold text-sm transition-all ${cls}`;
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            setTimeout(() => el.classList.add('hidden'), 3200);
+        }
+
+        function triggerDownload(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        function buildCostumeAndAddToZip(zip, costume, width, height) {
+            const bytes = strToBytes(costume.svg);
+            const md5 = md5Bytes(bytes);
+            const md5ext = `${md5}.svg`;
+            zip.file(md5ext, bytes);
+            return {
+                name: costume.name,
+                bitmapResolution: 1,
+                dataFormat: 'svg',
+                assetId: md5,
+                md5ext: md5ext,
+                rotationCenterX: width / 2,
+                rotationCenterY: height / 2
+            };
+        }
+
+        function buildSpriteObject(zip, def, layerOrder) {
+            const costumes = def.costumes.map(c => buildCostumeAndAddToZip(zip, c, c.width, c.height));
+            const obj = {
+                isStage: false,
+                name: def.name,
+                variables: {},
+                lists: {},
+                broadcasts: {},
+                blocks: {},
+                comments: {},
+                currentCostume: 0,
+                costumes: costumes,
+                sounds: [],
+                volume: 100,
+                visible: def.visible,
+                x: def.x,
+                y: def.y,
+                size: def.size,
+                direction: def.direction,
+                draggable: false,
+                rotationStyle: def.rotationStyle
+            };
+            if (typeof layerOrder === 'number') obj.layerOrder = layerOrder;
+            return obj;
+        }
+
+        // 下載單一角色 .sprite3
+        async function downloadSingleSprite(spriteId) {
+            try {
+                const def = SPRITE_DEFS.find(s => s.id === spriteId);
+                if (!def) return;
+                const zip = new JSZip();
+                const spriteJson = buildSpriteObject(zip, def);
+                zip.file('sprite.json', JSON.stringify(spriteJson));
+                const blob = await zip.generateAsync({ type: 'blob' });
+                triggerDownload(blob, `${def.name}.sprite3`);
+                showToast(`✅ 已下載角色檔：${def.name}.sprite3（含 ${def.costumes.length} 個造型）`);
+            } catch (err) {
+                showToast('❌ 產生 .sprite3 失敗：' + err.message, 'error');
+            }
+        }
+
+        // 下載完整公版專案 .sb3
+        async function downloadFullSb3() {
+            try {
+                const zip = new JSZip();
+                const stageCostumes = BACKDROP_DEFS.map(b => buildCostumeAndAddToZip(zip, b, 480, 360));
+                const stageTarget = {
+                    isStage: true,
+                    name: 'Stage',
+                    variables: {},
+                    lists: {},
+                    broadcasts: {},
+                    blocks: {},
+                    comments: {},
+                    currentCostume: 0,
+                    costumes: stageCostumes,
+                    sounds: [],
+                    volume: 100,
+                    layerOrder: 0,
+                    tempo: 60,
+                    videoTransparency: 50,
+                    videoState: 'on',
+                    textToSpeechLanguage: null
+                };
+
+                const spriteTargets = SPRITE_DEFS.map((def, idx) => buildSpriteObject(zip, def, idx + 1));
+                const projectJson = {
+                    targets: [stageTarget, ...spriteTargets],
+                    monitors: [],
+                    extensions: [],
+                    meta: { semver: '3.0.0', vm: '0.2.0', agent: '' }
+                };
+
+                zip.file('project.json', JSON.stringify(projectJson));
+                const blob = await zip.generateAsync({ type: 'blob' });
+                triggerDownload(blob, '神秘森林大冒險_公版.sb3');
+                showToast('🎉 已下載完整公版專案：神秘森林大冒險_公版.sb3！直接匯入 Scratch 即可使用！');
+            } catch (err) {
+                showToast('❌ 產生 .sb3 失敗：' + err.message, 'error');
+            }
+        }
+
+        // 下載單張背景 SVG
+        function downloadBackdropSvg(index) {
+            const b = BACKDROP_DEFS[index];
+            if (!b) return;
+            const blob = new Blob([b.svg], { type: 'image/svg+xml;charset=utf-8' });
+            triggerDownload(blob, `${b.name}.svg`);
+            showToast(`✅ 已下載背景圖：${b.name}.svg`);
+        }
+
+        // =========================================================================
+        // 4. 畫面渲染
+        // =========================================================================
+        function renderGallery() {
+            const sGrid = document.getElementById('sprites-grid');
+            sGrid.innerHTML = SPRITE_DEFS.map(s => `
+                <div class="bg-[#0b2321]/95 border-2 border-emerald-700/60 hover:border-amber-400/70 rounded-2xl p-4 flex flex-col justify-between gap-4 shadow-lg transition-all">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <h3 class="text-lg font-black text-white">${s.name}</h3>
+                            <span class="text-[11px] font-black bg-emerald-950 text-emerald-300 border border-emerald-600/50 px-2.5 py-0.5 rounded-full">
+                                ${s.costumes.length} 個造型
+                            </span>
+                        </div>
+                        <div class="text-xs text-amber-300 font-bold">${s.tierNote}</div>
+
+                        <!-- 造型預覽列 -->
+                        <div class="flex flex-wrap gap-2">
+                            ${s.costumes.map(c => `
+                                <div class="flex flex-col items-center bg-[#061816] border border-slate-700 rounded-xl p-2 min-w-[74px]">
+                                    <div class="checker-bg w-14 h-14 rounded-lg flex items-center justify-center p-1 overflow-hidden">
+                                        ${c.svg}
+                                    </div>
+                                    <span class="text-[11px] font-bold text-slate-300 mt-1">${c.name}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="pt-2 border-t border-emerald-900/80 flex items-center justify-between gap-2">
+                        <span class="text-[11px] text-slate-400">座標 (${s.x}, ${s.y})｜尺寸 ${s.size}%</span>
+                        <button onclick="downloadSingleSprite('${s.id}')" class="bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-black px-3.5 py-2 rounded-xl text-xs shadow transition-all cursor-pointer">
+                            ⬇️ 下載 ${s.name}.sprite3
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            const bGrid = document.getElementById('backdrops-grid');
+            bGrid.innerHTML = BACKDROP_DEFS.map((b, idx) => `
+                <div class="bg-[#0b2321]/95 border-2 border-emerald-800/70 rounded-2xl p-3.5 space-y-2.5 shadow-lg">
+                    <div class="aspect-[4/3] w-full rounded-xl overflow-hidden border border-slate-600 bg-slate-900">
+                        ${b.svg.replace('width="480" height="360"', 'class="w-full h-full"')}
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <div class="font-black text-sm text-white">${idx + 1}. ${b.name}</div>
+                            <div class="text-[11px] text-slate-400">${b.desc}</div>
+                        </div>
+                        <button onclick="downloadBackdropSvg(${idx})" class="bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-600/50 font-bold px-3 py-1.5 rounded-xl text-xs cursor-pointer shrink-0">
+                            ⬇️ SVG
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.onload = function () {
+            renderGallery();
+        };
+    </script>
+</body>
+</html>
