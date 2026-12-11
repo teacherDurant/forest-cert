@@ -462,27 +462,50 @@
                 </div>
             </div>
 
-            <!-- 殿堂 1：傳說級 -->
+            <!-- 08 傳說級殿堂 -->
             <div class="space-y-3">
-                <h2 class="text-xl font-black text-[#00f5d4] flex items-center gap-2">
-                    <span>🌟</span> 傳說級：森林傳說（全校公開頒獎）
-                </h2>
-                <div id="hof-legend" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                <h3 class="text-lg sm:text-xl font-black text-[#00f5d4] flex items-center gap-2">
+                    <span>🌟</span> 08 傳說級：森林傳說（全校公開頒獎）
+                </h3>
+                <div id="hof-legend" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- 由 JS 動態產生 -->
+                </div>
             </div>
 
-            <!-- 殿堂 2：王者級 -->
+            <!-- 07 王者級殿堂 -->
             <div class="space-y-3">
-                <h2 class="text-xl font-black text-amber-300 flex items-center gap-2">
-                    <span>🏆</span> 王者級：勇者試煉（全校公開頒獎）
-                </h2>
-                <div id="hof-king" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+                <h3 class="text-lg sm:text-xl font-black text-amber-300 flex items-center gap-2">
+                    <span>🏆</span> 07 王者級：勇者試煉（全校公開頒獎）
+                </h3>
+                <div id="hof-king" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <!-- 由 JS 動態產生 -->
+                </div>
             </div>
         </section>
     </main>
 
-    <!-- 頁尾 -->
-    <footer class="text-center py-5 text-xs text-emerald-200/50 border-t border-emerald-950">
-        國小五年級期末 Scratch 程式能力認證｜《神秘森林大冒險：勇者認證總部》
+    <!-- 頁尾：龍安國小校徽與教師署名 -->
+    <footer class="bg-[#041210]/90 border-t border-emerald-900/80 py-6 px-4 mt-8">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-center gap-4 text-center sm:text-left">
+            <!-- 龍安國小校徽（請將校徽圖片命名為 logo.png 上傳至 GitHub 同資料夾） -->
+            <img
+                src="./logo.png"
+                alt="桃園市蘆竹區龍安國小校徽"
+                onerror="this.onerror=null; this.src='https://placehold.co/96x96/0b2022/fbbf24?text=龍安';"
+                class="w-12 h-12 rounded-full object-contain bg-white/95 p-1 shadow-md border-2 border-amber-400/70 shrink-0"
+            >
+            <div class="space-y-0.5">
+                <div class="text-sm font-black text-amber-300 tracking-wide">
+                    桃園市蘆竹區龍安國民小學
+                </div>
+                <div class="text-xs text-emerald-200/80 font-medium">
+                    五年級期末 Scratch 程式能力認證｜《神秘森林大冒險：勇者認證總部》
+                </div>
+                <div class="text-xs text-slate-400 font-bold">
+                    課程設計與指導：黃詠澂 老師
+                </div>
+            </div>
+        </div>
     </footer>
 
     <!-- ========================================================= -->
@@ -521,7 +544,7 @@
         // =========================================================
         // 老師正式上線設定區：部署 GAS 後可將 /exec 網址貼在雙引號內
         // =========================================================
-        const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbySLIXtC3QOuakAM_EJujR-XAt0cxlnHcgrXlw205Au-gsDUozP-8AO1bn15u7fzqqq/exec";
+        const DEFAULT_GAS_URL = "";
 
         // =========================================================
         // 八大段位核心資料設定（已切換為 GitHub Pages 同資料夾相對路徑）
