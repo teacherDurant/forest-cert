@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>神秘森林大冒險｜02 銀級：寶物獵人 賽前特訓營</title>
+    <!-- 載入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 載入 Google Fonts: Noto Sans TC -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #f0f9ff;
+            background-image: radial-gradient(#bae6fd 1.5px, transparent 1.5px);
+            background-size: 24px 24px;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* Scratch 3.0 經典積木配色 */
+        .scratch-event    { background-color: #FFBF00; border-color: #CC9900; color: #ffffff; }
+        .scratch-control  { background-color: #FFAB19; border-color: #CF8B17; color: #ffffff; }
+        .scratch-looks    { background-color: #9966FF; border-color: #774DCB; color: #ffffff; }
+        .scratch-sensing  { background-color: #5CB1D6; border-color: #2E8EB8; color: #ffffff; }
+        .scratch-variable { background-color: #FF8C1A; border-color: #DB6E00; color: #ffffff; }
+        .scratch-motion   { background-color: #4C97FF; border-color: #3373CC; color: #ffffff; }
+
+        /* Scratch 積木凹凸卡榫造型 */
+        .block-hat {
+            border-radius: 22px 22px 6px 6px;
+            border-bottom-width: 4px;
+            position: relative;
+        }
+        .block-stack {
+            border-radius: 6px;
+            border-bottom-width: 4px;
+            position: relative;
+        }
+        .block-stack::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: 16px;
+            width: 18px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.25);
+            border-radius: 0 0 4px 4px;
+        }
+        .block-cap {
+            border-radius: 6px 6px 14px 14px;
+            border-bottom-width: 4px;
+            position: relative;
+        }
+        .block-c-outer {
+            border-radius: 8px;
+            border-left-width: 14px;
+            border-top-width: 4px;
+            border-bottom-width: 12px;
+            position: relative;
+        }
+        .block-input {
+            background-color: #ffffff;
+            color: #1f2937;
+            border-radius: 9999px;
+            padding: 1px 10px;
+            font-weight: 800;
+            display: inline-block;
+            border: 2px solid rgba(0, 0, 0, 0.12);
+        }
+        .block-dropdown {
+            background-color: rgba(0, 0, 0, 0.15);
+            color: #ffffff;
+            border-radius: 6px;
+            padding: 1px 8px;
+            font-weight: 700;
+            display: inline-block;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+        }
+        .block-boolean {
+            clip-path: polygon(10px 0%, calc(100% - 10px) 0%, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0% 50%);
+            padding: 2px 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* 積木發光動畫 */
+        .block-glow {
+            box-shadow: 0 0 0 4px #fef08a, 0 0 20px 5px #facc15 !important;
+            transform: scale(1.03);
+            z-index: 10;
+        }
+        .radar-pulse {
+            animation: radar-glow 1.2s infinite ease-in-out;
+        }
+        @keyframes radar-glow {
+            0%, 100% { box-shadow: 0 0 0 3px #fef08a, 0 0 12px 2px #facc15; }
+            50% { box-shadow: 0 0 0 5px #fde047, 0 0 22px 6px #eab308; }
+        }
+
+        /* Scratch 4:3 舞台容器 */
+        .stage-wrapper {
+            aspect-ratio: 4 / 3;
+            position: relative;
+            overflow: hidden;
+            touch-action: none;
+        }
+
+        /* Scratch 舞台變數顯示器 */
+        .scratch-monitor {
+            background-color: #e2e8f0;
+            border: 2px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 3px 6px 3px 10px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+        }
+        .scratch-monitor-val {
+            background-color: #FF8C1A;
+            color: #ffffff;
+            font-weight: 900;
+            padding: 1px 12px;
+            border-radius: 5px;
+            min-width: 44px;
+            text-align: center;
+        }
+
+        /* 虛擬按鍵按壓效果 */
+        .dpad-btn:active, .dpad-btn.pressed {
+            transform: scale(0.92);
+            background-color: #0284c7;
+            color: white;
+        }
+
+        /* 飄浮 +1 特效 */
+        @keyframes float-up {
+            0% { transform: translate(-50%, 0) scale(0.8); opacity: 1; }
+            100% { transform: translate(-50%, -48px) scale(1.3); opacity: 0; }
+        }
+        .plus-one-pop {
+            position: absolute;
+            font-weight: 900;
+            pointer-events: none;
+            animation: float-up 0.65s ease-out forwards;
+            z-index: 30;
+        }
+
+        /* 寶石微浮動動畫 */
+        @keyframes gem-float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+        .gem-bob {
+            animation: gem-float 1.8s ease-in-out infinite;
+        }
+
+        /* 慶祝彩帶動畫 */
+        @keyframes confetti-fall {
+            0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(280px) rotate(720deg); opacity: 0; }
+        }
+        .confetti-piece {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            animation: confetti-fall 2.4s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- 頂部冒險標題列 (銀級主題：森林深綠 + 銀藍 + 寶石金) -->
+    <header class="bg-gradient-to-r from-emerald-900 via-slate-800 to-sky-900 text-white shadow-lg border-b-4 border-sky-300">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col md:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-slate-200 via-sky-200 to-slate-400 text-slate-900 flex items-center justify-center text-2xl shadow-inner border-2 border-white font-black shrink-0">
+                    💎
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="bg-sky-300 text-slate-900 text-xs font-black px-2.5 py-0.5 rounded-full tracking-wide">02｜銀級先備知識</span>
+                        <span class="text-amber-300 text-xs font-bold">🎯 通關目標：碰寶物消失 ＋ 分數加 1 ＋ 不重複計分</span>
+                    </div>
+                    <h1 class="text-lg sm:text-2xl font-black tracking-tight mt-0.5">神秘森林大冒險｜02 銀級：寶物獵人 賽前特訓營</h1>
+                </div>
+            </div>
+            <!-- 學習進度條 -->
+            <div class="flex items-center gap-3 bg-slate-900/50 px-4 py-2 rounded-xl border border-sky-400/30 shrink-0">
+                <span class="text-xs sm:text-sm font-bold text-sky-100">特訓進度</span>
+                <div class="w-24 sm:w-28 h-3 bg-slate-700 rounded-full overflow-hidden border border-slate-500">
+                    <div id="progress-bar" class="h-full bg-gradient-to-r from-sky-400 to-amber-300 transition-all duration-500" style="width: 25%;"></div>
+                </div>
+                <span id="progress-text" class="text-xs font-black text-amber-300">1/4</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- 步驟導覽分頁 -->
+    <nav class="bg-white shadow-sm sticky top-0 z-30 border-b border-sky-100">
+        <div class="max-w-6xl mx-auto px-2 sm:px-4">
+            <div class="grid grid-cols-4 gap-1 sm:gap-3 py-2.5">
+                <button onclick="switchTab(0)" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 px-2 sm:px-4 rounded-xl font-bold text-xs sm:text-sm transition-all bg-sky-600 text-white shadow-md cursor-pointer">
+                    <span class="text-base sm:text-lg">💰</span>
+                    <span>任務一：變數百寶袋</span>
+                </button>
+                <button onclick="switchTab(1)" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 px-2 sm:px-4 rounded-xl font-bold text-xs sm:text-sm transition-all bg-sky-50 text-sky-900 hover:bg-sky-100 cursor-pointer">
+                    <span class="text-base sm:text-lg">📡</span>
+                    <span>任務二：雷達碰撞偵測</span>
+                </button>
+                <button onclick="switchTab(2)" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 px-2 sm:px-4 rounded-xl font-bold text-xs sm:text-sm transition-all bg-sky-50 text-sky-900 hover:bg-sky-100 cursor-pointer">
+                    <span class="text-base sm:text-lg">🚨</span>
+                    <span>任務三：防作弊大作戰</span>
+                </button>
+                <button onclick="switchTab(3)" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 px-2 sm:px-4 rounded-xl font-bold text-xs sm:text-sm transition-all bg-amber-50 text-amber-900 hover:bg-amber-100 cursor-pointer">
+                    <span class="text-base sm:text-lg">🥈</span>
+                    <span>銀級小測驗</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主要內容區 -->
+    <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1">
+
+        <!-- ========================================== -->
+        <!-- 任務一：變數百寶袋（歸零與計分） -->
+        <!-- ========================================== -->
+        <section id="panel-0" class="tab-panel space-y-5">
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border-l-8 border-orange-500 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-black text-slate-900">💰 任務一：變數百寶袋（歸零與計分）</h2>
+                    <p class="text-sm text-slate-600 mt-1">
+                        「變數」就像遊戲裡的記分板！先在<strong>模式 A</strong> 按幾次「撿到寶物 (+1)」，再按「綠旗重新開始」看看會發生什麼怪事；接著切換到<strong>模式 B</strong> 比較看看！
+                    </p>
+                </div>
+                <!-- 模式切換開關 -->
+                <div class="flex bg-slate-100 p-1 rounded-xl border border-slate-200 shrink-0">
+                    <button id="t1-btn-a" onclick="setT1Mode('A')" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-black transition-all bg-rose-500 text-white shadow-sm cursor-pointer">
+                        模式 A：忘記歸零 ❌
+                    </button>
+                    <button id="t1-btn-b" onclick="setT1Mode('B')" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-black transition-all text-slate-600 hover:text-slate-900 cursor-pointer">
+                        模式 B：正確初始化 ✅
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- 左側：視覺化森林舞台 -->
+                <div class="lg:col-span-7 bg-white p-4 rounded-2xl shadow-md border-2 border-orange-200 space-y-4">
+                    <div id="t1-stage" class="stage-wrapper w-full rounded-xl border-2 border-emerald-500 bg-gradient-to-b from-emerald-800 via-emerald-700 to-emerald-900">
+                        <!-- 模擬 Scratch 舞台左上角變數顯示器 -->
+                        <div class="absolute top-3 left-3 z-20 scratch-monitor">
+                            <span class="text-xs sm:text-sm font-black text-slate-700">分數</span>
+                            <span id="t1-score-val" class="scratch-monitor-val text-sm sm:text-base">0</span>
+                        </div>
+
+                        <!-- 森林背景與寶箱 SVG -->
+                        <svg class="w-full h-full pointer-events-none" viewBox="0 0 480 360">
+                            <ellipse cx="240" cy="310" rx="220" ry="60" fill="#065f46" opacity="0.6"/>
+                            <!-- 樹木剪影 -->
+                            <g fill="#064e3b" opacity="0.7">
+                                <polygon points="50,120 10,260 90,260"/>
+                                <polygon points="430,110 385,260 475,260"/>
+                            </g>
+                            <!-- 星星微光 -->
+                            <circle cx="130" cy="90" r="3" fill="#fde047" opacity="0.8"/>
+                            <circle cx="350" cy="70" r="4" fill="#fde047" opacity="0.8"/>
+                            <circle cx="290" cy="110" r="2.5" fill="#bae6fd" opacity="0.8"/>
+                        </svg>
+
+                        <!-- 中央發光寶石與勇者 -->
+                        <div class="absolute inset-0 flex items-center justify-center gap-10 pointer-events-none">
+                            <!-- 勇者 -->
+                            <svg viewBox="0 0 64 64" class="w-20 h-20 drop-shadow-lg">
+                                <path d="M16 30 L10 54 L28 48 Z" fill="#ef4444" />
+                                <rect x="20" y="28" width="24" height="24" rx="8" fill="#10b981" stroke="#065f46" stroke-width="2.5"/>
+                                <circle cx="32" cy="20" r="13" fill="#fde68a" stroke="#92400e" stroke-width="2.5"/>
+                                <path d="M16 16 Q32 2 48 16 Z" fill="#059669" stroke="#064e3b" stroke-width="2"/>
+                                <rect x="14" y="14" width="36" height="4" rx="2" fill="#fbbf24" />
+                                <circle cx="36" cy="20" r="2.2" fill="#1e293b" />
+                                <circle cx="42" cy="20" r="2.2" fill="#1e293b" />
+                                <path d="M35 25 Q39 28 42 25" fill="none" stroke="#92400e" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                            <!-- 寶石 -->
+                            <div id="t1-gem" class="gem-bob transition-transform duration-150">
+                                <svg viewBox="0 0 64 64" class="w-16 h-16 drop-shadow-[0_0_12px_rgba(251,191,36,0.9)]">
+                                    <polygon points="32,6 54,24 32,58 10,24" fill="#fbbf24" stroke="#b45309" stroke-width="3"/>
+                                    <polygon points="32,6 44,24 32,58 20,24" fill="#fde68a" opacity="0.65"/>
+                                    <line x1="10" y1="24" x2="54" y2="24" stroke="#d97706" stroke-width="2.5"/>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <!-- 狀態回饋橫幅 -->
+                        <div id="t1-feedback" class="hidden absolute bottom-3 left-3 right-3 px-4 py-2.5 rounded-xl font-black text-xs sm:text-sm text-center shadow-lg"></div>
+                    </div>
+
+                    <!-- 操作按鈕區 -->
+                    <div class="flex flex-wrap items-center justify-center gap-3">
+                        <button onclick="t1CollectGem()" class="flex items-center gap-2 bg-amber-500 hover:bg-amber-600 active:scale-95 text-white font-black px-5 py-3 rounded-xl shadow-md transition-all cursor-pointer text-sm sm:text-base">
+                            <span>💎</span> 撿到寶物 (+1)
+                        </button>
+                        <button onclick="t1GreenFlag()" class="flex items-center gap-2 bg-green-500 hover:bg-green-600 active:scale-95 text-white font-black px-5 py-3 rounded-xl shadow-md transition-all cursor-pointer text-sm sm:text-base">
+                            <span>🚩</span> 綠旗重新開始
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 右側：Scratch 3.0 積木圖塊 -->
+                <div class="lg:col-span-5 space-y-4">
+                    <div class="bg-white p-5 rounded-2xl shadow-md border-2 border-orange-200">
+                        <h3 class="font-black text-slate-800 mb-3 flex items-center gap-2">
+                            <span class="bg-orange-100 text-orange-800 px-2.5 py-0.5 rounded-lg text-sm">Scratch 3.0 積木</span>
+                            觀察綠旗下方少了什麼？
+                        </h3>
+
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-5 font-bold text-sm">
+                            <!-- 綠旗初始化區 -->
+                            <div class="space-y-0.5">
+                                <div id="t1-blk-hat" class="scratch-event block-hat px-4 py-2.5 w-fit shadow-sm transition-all">
+                                    當 🚩 被點擊
+                                </div>
+                                <!-- 模式 A 提示缺塊 -->
+                                <div id="t1-blk-missing" class="border-2 border-dashed border-rose-400 bg-rose-50 text-rose-600 rounded-lg px-3 py-2 text-xs w-fit mt-1">
+                                    ❓（這裡什麼都沒放，分數不會歸零！）
+                                </div>
+                                <!-- 模式 B 正確積木 -->
+                                <div id="t1-blk-reset" class="hidden scratch-variable block-stack px-4 py-2.5 w-fit shadow-sm transition-all">
+                                    變數 <span class="block-dropdown">分數 ▾</span> 設為 <span class="block-input">0</span>
+                                </div>
+                            </div>
+
+                            <!-- 撿到寶物加分區 -->
+                            <div class="pt-3 border-t border-slate-200 space-y-1">
+                                <div class="text-xs text-slate-500 font-bold">撿到寶物時執行：</div>
+                                <div id="t1-blk-add" class="scratch-variable block-stack px-4 py-2.5 w-fit shadow-sm transition-all">
+                                    變數 <span class="block-dropdown">分數 ▾</span> 改變 <span class="block-input">1</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 bg-amber-50 p-3.5 rounded-xl border border-amber-200 text-xs sm:text-sm text-amber-950 space-y-1">
+                            <p class="font-black">💡 銀級必備觀念：</p>
+                            <p class="leading-relaxed">
+                                <strong>「設為 0」</strong>是把記分板直接歸零（初始化）；<strong>「改變 1」</strong>則是原本的分數再加 1 分。兩塊橘色積木千萬別搞混囉！
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end">
+                        <button onclick="switchTab(1)" class="bg-sky-600 hover:bg-sky-700 text-white font-black px-6 py-3 rounded-xl shadow-md transition-all flex items-center gap-2 cursor-pointer">
+                            前往任務二：雷達碰撞偵測 <span>➡️</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 任務二：雷達碰撞偵測（為什麼沒反應？） -->
+        <!-- ========================================== -->
+        <section id="panel-1" class="tab-panel hidden space-y-5">
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border-l-8 border-sky-500 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-black text-sky-950">📡 任務二：雷達碰撞偵測（為什麼沒反應？）</h2>
+                    <p class="text-sm text-slate-600 mt-1">
+                        按下<strong>綠旗</strong>後，用鍵盤（方向鍵 / WASD）或下方虛擬按鍵移動勇者去碰發光寶石！比較看看少了「重複無限次」會怎樣。
+                    </p>
+                </div>
+                <div class="flex bg-slate-100 p-1 rounded-xl border border-slate-200 shrink-0">
+                    <button id="t2-btn-a" onclick="setT2Mode('A')" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-black transition-all bg-rose-500 text-white shadow-sm cursor-pointer">
+                        模式 A：只檢查一次 ❌
+                    </button>
+                    <button id="t2-btn-b" onclick="setT2Mode('B')" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-black transition-all text-slate-600 hover:text-slate-900 cursor-pointer">
+                        模式 B：持續偵測雷達 ✅
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- 左側：互動森林舞台 -->
+                <div class="lg:col-span-7 bg-white p-3 sm:p-4 rounded-2xl shadow-md border-2 border-sky-200 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                        <button onclick="runT2GreenFlag()" class="flex items-center gap-1.5 bg-green-500 hover:bg-green-600 active:scale-95 text-white font-black px-4 py-2 rounded-xl shadow-md transition-all cursor-pointer text-sm">
+                            <span>🚩</span> 按下綠旗 (開始偵測)
+                        </button>
+                        <span id="t2-radar-status" class="text-xs font-black px-3 py-1.5 rounded-full bg-slate-200 text-slate-700">
+                            ⚪ 請先按下綠旗啟動程式
+                        </span>
+                    </div>
+
+                    <!-- 森林舞台 -->
+                    <div id="t2-stage" class="stage-wrapper w-full rounded-xl border-2 border-emerald-400 bg-gradient-to-b from-emerald-100 via-teal-100 to-emerald-200">
+                        <svg class="w-full h-full pointer-events-none" viewBox="0 0 480 360">
+                            <path d="M 40 200 Q 240 120 440 200" fill="none" stroke="#fef3c7" stroke-width="50" stroke-linecap="round" opacity="0.75"/>
+                            <g transform="translate(35, 35)"><polygon points="20,0 0,40 40,40" fill="#059669"/><rect x="16" y="40" width="8" height="12" fill="#78350f"/></g>
+                            <g transform="translate(400, 45)"><polygon points="20,0 0,40 40,40" fill="#047857"/><rect x="16" y="40" width="8" height="12" fill="#78350f"/></g>
+                            <g transform="translate(55, 270)"><polygon points="18,0 0,36 36,36" fill="#047857"/><rect x="14" y="36" width="8" height="10" fill="#78350f"/></g>
+                        </svg>
+
+                        <!-- 發光寶石 -->
+                        <div id="t2-gem" class="absolute w-12 h-12 -ml-6 -mt-6 flex items-center justify-center gem-bob" style="left: 78%; top: 50%;">
+                            <svg viewBox="0 0 64 64" class="w-12 h-12 drop-shadow-[0_0_10px_rgba(14,165,233,0.9)]">
+                                <polygon points="32,6 54,24 32,58 10,24" fill="#38bdf8" stroke="#0369a1" stroke-width="3"/>
+                                <polygon points="32,6 44,24 32,58 20,24" fill="#e0f2fe" opacity="0.7"/>
+                            </svg>
+                        </div>
+
+                        <!-- 勇者 -->
+                        <div id="t2-hero" class="absolute w-12 h-12 -ml-6 -mt-6 flex items-center justify-center pointer-events-none" style="left: 20%; top: 50%;">
+                            <svg id="t2-hero-svg" viewBox="0 0 64 64" class="w-12 h-12 drop-shadow-md">
+                                <path d="M16 30 L10 54 L28 48 Z" fill="#ef4444" />
+                                <rect x="20" y="28" width="24" height="24" rx="8" fill="#10b981" stroke="#065f46" stroke-width="2.5"/>
+                                <circle cx="32" cy="20" r="13" fill="#fde68a" stroke="#92400e" stroke-width="2.5"/>
+                                <path d="M16 16 Q32 2 48 16 Z" fill="#059669" stroke="#064e3b" stroke-width="2"/>
+                                <rect x="14" y="14" width="36" height="4" rx="2" fill="#fbbf24" />
+                                <circle cx="36" cy="20" r="2.2" fill="#1e293b" />
+                                <circle cx="42" cy="20" r="2.2" fill="#1e293b" />
+                                <path d="M35 25 Q39 28 42 25" fill="none" stroke="#92400e" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+
+                        <!-- 碰撞提示條 -->
+                        <div id="t2-toast" class="hidden absolute bottom-3 left-3 right-3 px-4 py-2.5 rounded-xl font-black text-xs sm:text-sm text-center shadow-lg"></div>
+                    </div>
+
+                    <!-- 虛擬方向鍵 -->
+                    <div class="flex flex-col items-center pt-1">
+                        <span class="text-xs font-bold text-slate-500 mb-1.5">方向鍵 / WASD 或按住虛擬按鍵移動勇者：</span>
+                        <div class="grid grid-cols-3 gap-2 w-44">
+                            <div></div>
+                            <button data-key="ArrowUp" class="dpad-btn h-11 rounded-xl bg-sky-100 border-2 border-sky-400 text-sky-900 font-black text-lg shadow-sm flex items-center justify-center cursor-pointer">⬆️</button>
+                            <div></div>
+                            <button data-key="ArrowLeft" class="dpad-btn h-11 rounded-xl bg-sky-100 border-2 border-sky-400 text-sky-900 font-black text-lg shadow-sm flex items-center justify-center cursor-pointer">⬅️</button>
+                            <button data-key="ArrowDown" class="dpad-btn h-11 rounded-xl bg-sky-100 border-2 border-sky-400 text-sky-900 font-black text-lg shadow-sm flex items-center justify-center cursor-pointer">⬇️</button>
+                            <button data-key="ArrowRight" class="dpad-btn h-11 rounded-xl bg-sky-100 border-2 border-sky-400 text-sky-900 font-black text-lg shadow-sm flex items-center justify-center cursor-pointer">➡️</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右側：寶石角色的 Scratch 積木 -->
+                <div class="lg:col-span-5 space-y-4">
+                    <div class="bg-white p-5 rounded-2xl shadow-md border-2 border-sky-200">
+                        <h3 class="font-black text-slate-800 mb-3 flex items-center gap-2">
+                            <span class="bg-sky-100 text-sky-800 px-2.5 py-0.5 rounded-lg text-sm">寶石的程式積木</span>
+                            比較兩種偵測寫法
+                        </h3>
+
+                        <!-- 模式 A 積木 -->
+                        <div id="t2-blocks-a" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-bold text-xs sm:text-sm space-y-0.5">
+                            <div id="t2-a-hat" class="scratch-event block-hat px-3 py-2 w-fit transition-all">當 🚩 被點擊</div>
+                            <div id="t2-a-show" class="scratch-looks block-stack px-3 py-2 w-fit transition-all">顯示</div>
+                            <div id="t2-a-if" class="scratch-control block-c-outer border-[#FFAB19] bg-[#FFAB19]/15 p-2 mt-0.5 transition-all">
+                                <div class="bg-[#FFAB19] text-white px-2 py-1 rounded flex items-center gap-1 flex-wrap -ml-1 -mt-1 mb-1.5">
+                                    如果 <span class="scratch-sensing block-boolean text-xs">碰到 <span class="block-dropdown">勇者 ▾</span> ?</span> 那麼
+                                </div>
+                                <div class="scratch-looks block-stack px-3 py-1.5 w-fit ml-2">隱藏</div>
+                            </div>
+                        </div>
+
+                        <!-- 模式 B 積木 -->
+                        <div id="t2-blocks-b" class="hidden bg-slate-50 p-4 rounded-xl border border-slate-200 font-bold text-xs sm:text-sm space-y-0.5">
+                            <div id="t2-b-hat" class="scratch-event block-hat px-3 py-2 w-fit transition-all">當 🚩 被點擊</div>
+                            <div id="t2-b-show" class="scratch-looks block-stack px-3 py-2 w-fit transition-all">顯示</div>
+                            <div id="t2-b-forever" class="scratch-control block-c-outer border-[#FFAB19] bg-[#FFAB19]/15 p-2 mt-0.5 transition-all">
+                                <div class="bg-[#FFAB19] text-white px-2 py-1 rounded text-xs w-fit -ml-1 -mt-1 mb-1.5">重複無限次</div>
+                                <div id="t2-b-if" class="scratch-control block-c-outer border-[#FFAB19] bg-[#FFAB19]/20 p-2 ml-1 transition-all">
+                                    <div class="bg-[#FFAB19] text-white px-2 py-1 rounded flex items-center gap-1 flex-wrap -ml-1 -mt-1 mb-1.5">
+                                        如果 <span id="t2-b-touch" class="scratch-sensing block-boolean text-xs transition-all">碰到 <span class="block-dropdown">勇者 ▾</span> ?</span> 那麼
+                                    </div>
+                                    <div id="t2-b-hide" class="scratch-looks block-stack px-3 py-1.5 w-fit ml-2 transition-all">隱藏</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 bg-sky-50 p-3.5 rounded-xl border border-sky-200 text-xs sm:text-sm text-sky-950 space-y-1">
+                            <p class="font-black">🔎 為什麼還要加紫色的「顯示」？</p>
+                            <p class="leading-relaxed">
+                                如果上一局把寶石吃掉「隱藏」了，下一局按綠旗沒有加「顯示」，寶石就會永遠隱形喔！
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end">
+                        <button onclick="switchTab(2)" class="bg-sky-600 hover:bg-sky-700 text-white font-black px-6 py-3 rounded-xl shadow-md transition-all flex items-center gap-2 cursor-pointer">
+                            前往任務三：防作弊大作戰 <span>➡️</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 任務三：防作弊大作戰（破解分數暴衝 Bug！） -->
+        <!-- ========================================== -->
+        <section id="panel-2" class="tab-panel hidden space-y-5">
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border-l-8 border-rose-500 space-y-3">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-black text-rose-950">🚨 任務三：防作弊大作戰（破解分數暴衝 Bug！）</h2>
+                    <p class="text-sm text-slate-600 mt-1">
+                        這是銀級最容易踩的大地雷！先用<strong>寫法 1</strong> 讓勇者走過去碰金色寶藏，並<strong>停在原地觀察分數</strong>，再切換寫法 2、寫法 3 看看怎麼破解！
+                    </p>
+                </div>
+                <!-- 三種寫法切換 -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <button id="t3-btn-1" onclick="setT3Mode(1)" class="px-3 py-2.5 rounded-xl text-xs sm:text-sm font-black transition-all bg-rose-600 text-white shadow-md cursor-pointer">
+                        寫法 1：只隱藏沒停止 ❌ (地雷)
+                    </button>
+                    <button id="t3-btn-2" onclick="setT3Mode(2)" class="px-3 py-2.5 rounded-xl text-xs sm:text-sm font-black transition-all bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">
+                        寫法 2：隱藏＋停止這個程式 ✅
+                    </button>
+                    <button id="t3-btn-3" onclick="setT3Mode(3)" class="px-3 py-2.5 rounded-xl text-xs sm:text-sm font-black transition-all bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">
+                        寫法 3：等待直到 (超簡潔) ✅
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- 左側：防作弊測試舞台 -->
+                <div class="lg:col-span-7 bg-white p-3 sm:p-4 rounded-2xl shadow-md border-2 border-rose-200 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                        <button onclick="resetT3Stage()" class="flex items-center gap-1.5 bg-green-500 hover:bg-green-600 active:scale-95 text-white font-black px-4 py-2 rounded-xl shadow-md transition-all cursor-pointer text-sm">
+                            <span>🚩</span> 綠旗重置
+                        </button>
+                        <span id="t3-status-pill" class="text-xs font-black px-3 py-1.5 rounded-full bg-rose-100 text-rose-800">
+                            ⚠️ 地雷模式：試著站到金色寶藏上別動！
+                        </span>
+                    </div>
+
+                    <div id="t3-stage" class="stage-wrapper w-full rounded-xl border-2 border-amber-400 bg-gradient-to-b from-emerald-900 via-emerald-800 to-teal-900">
+                        <!-- 左上角 Scratch 分數顯示器 -->
+                        <div class="absolute top-3 left-3 z-20 scratch-monitor">
+                            <span class="text-xs sm:text-sm font-black text-slate-700">分數</span>
+                            <span id="t3-score-val" class="scratch-monitor-val text-sm sm:text-base">0</span>
+                        </div>
+
+                        <!-- 飄浮 +1 特效層 -->
+                        <div id="t3-pop-layer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+
+                        <!-- 森林背景 SVG -->
+                        <svg class="w-full h-full pointer-events-none" viewBox="0 0 480 360">
+                            <circle cx="360" cy="180" r="46" fill="#fbbf24" opacity="0.14"/>
+                            <text x="360" y="242" text-anchor="middle" font-size="11" font-weight="bold" fill="#fde68a" opacity="0.8">寶藏感應區</text>
+                        </svg>
+
+                        <!-- 金色寶藏 -->
+                        <div id="t3-treasure" class="absolute w-14 h-14 -ml-7 -mt-7 flex items-center justify-center gem-bob" style="left: 75%; top: 50%;">
+                            <svg viewBox="0 0 64 64" class="w-14 h-14 drop-shadow-[0_0_14px_rgba(251,191,36,0.95)]">
+                                <rect x="10" y="26" width="44" height="28" rx="5" fill="#b45309" stroke="#fef08a" stroke-width="2.5"/>
+                                <path d="M10 28 Q32 10 54 28 Z" fill="#d97706" stroke="#fef08a" stroke-width="2.5"/>
+                                <rect x="27" y="28" width="10" height="12" rx="2" fill="#fde047"/>
+                            </svg>
+                        </div>
+
+                        <!-- 勇者 -->
+                        <div id="t3-hero" class="absolute w-12 h-12 -ml-6 -mt-6 flex items-center justify-center pointer-events-none" style="left: 20%; top: 50%;">
+                            <svg id="t3-hero-svg" viewBox="0 0 64 64" class="w-12 h-12 drop-shadow-md">
+                                <path d="M16 30 L10 54 L28 48 Z" fill="#ef4444" />
+                                <rect x="20" y="28" width="24" height="24" rx="8" fill="#10b981" stroke="#065f46" stroke-width="2.5"/>
+                                <circle cx="32" cy="20" r="13" fill="#fde68a" stroke="#92400e" stroke-width="2.5"/>
+                                <path d="M16 16 Q32 2 48 16 Z" fill="#059669" stroke="#064e3b" stroke-width="2"/>
+                                <rect x="14" y="14" width="36" height="4" rx="2" fill="#fbbf24" />
+                                <circle cx="36" cy="20" r="2.2" fill="#1e293b" />
+                                <circle cx="42" cy="20" r="2.2" fill="#1e293b" />
+                                <path d="M35 25 Q39 28 42 25" fill="none" stroke="#92400e" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+
+                        <!-- 警告或成功橫幅 -->
+                        <div id="t3-banner" class="hidden absolute bottom-3 left-3 right-3 px-3 py-2 rounded-xl font-black text-xs sm:text-sm text-center shadow-lg"></div>
+                    </div>
+
+                    <!-- 虛擬方向鍵 -->
+                    <div class="flex flex-col items-center pt-1">
+                        <div class="grid grid-cols-3 gap-2 w-44">
+                            <div></div>
+                            <button data-key="ArrowUp" class="dpad-btn h-11 rounded-xl bg-amber-100 border-2 border-amber-400 text-amber-900 font-black text-lg shadow-sm flex items-center justify-center cursor-pointer">⬆️</button>
+                            <div></div>
+                            <button data-key="ArrowLeft" class="dpad-btn h-11 rounded-xl bg-amber-100 border-2 border-amber-400 text-amber-900 font-black text-lg shadow-sm flex items-center justify-center cursor-pointer">⬅️</button>
+                            <button data-key="ArrowDown" class="dpad-btn h-11 rounded-xl bg-amber-100 border-2 border-amber-400 text-amber-900 font-black text-lg shadow-sm flex items-center justify-center cursor-pointer">⬇️</button>
+                            <button data-key="ArrowRight" class="dpad-btn h-11 rounded-xl bg-amber-100 border-2 border-amber-400 text-amber-900 font-black text-lg shadow-sm flex items-center justify-center cursor-pointer">➡️</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右側：三種寫法積木區 -->
+                <div class="lg:col-span-5 space-y-4">
+                    <div class="bg-white p-5 rounded-2xl shadow-md border-2 border-rose-200">
+                        <h3 class="font-black text-slate-800 mb-3 flex items-center gap-2">
+                            <span class="bg-rose-100 text-rose-800 px-2.5 py-0.5 rounded-lg text-sm">寶藏的程式積木</span>
+                            <span id="t3-block-title">寫法 1：地雷寫法 ❌</span>
+                        </h3>
+
+                        <!-- 寫法 1 積木 -->
+                        <div id="t3-blocks-1" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-bold text-xs sm:text-sm space-y-0.5">
+                            <div class="scratch-event block-hat px-3 py-2 w-fit">當 🚩 被點擊</div>
+                            <div class="scratch-looks block-stack px-3 py-1.5 w-fit">顯示</div>
+                            <div class="scratch-control block-c-outer border-[#FFAB19] bg-[#FFAB19]/15 p-2 mt-0.5">
+                                <div class="bg-[#FFAB19] text-white px-2 py-1 rounded text-xs w-fit -ml-1 -mt-1 mb-1.5">重複無限次</div>
+                                <div class="scratch-control block-c-outer border-[#FFAB19] bg-[#FFAB19]/20 p-2 ml-1">
+                                    <div class="bg-[#FFAB19] text-white px-2 py-1 rounded flex items-center gap-1 flex-wrap -ml-1 -mt-1 mb-1.5">
+                                        如果 <span class="scratch-sensing block-boolean text-xs">碰到 <span class="block-dropdown">勇者 ▾</span> ?</span> 那麼
+                                    </div>
+                                    <div class="scratch-variable block-stack px-3 py-1.5 w-fit ml-2">變數 <span class="block-dropdown">分數 ▾</span> 改變 <span class="block-input">1</span></div>
+                                    <div class="scratch-looks block-stack px-3 py-1.5 w-fit ml-2 mt-0.5">隱藏</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 寫法 2 積木 -->
+                        <div id="t3-blocks-2" class="hidden bg-slate-50 p-4 rounded-xl border border-slate-200 font-bold text-xs sm:text-sm space-y-0.5">
+                            <div class="scratch-event block-hat px-3 py-2 w-fit">當 🚩 被點擊</div>
+                            <div class="scratch-looks block-stack px-3 py-1.5 w-fit">顯示</div>
+                            <div class="scratch-control block-c-outer border-[#FFAB19] bg-[#FFAB19]/15 p-2 mt-0.5">
+                                <div class="bg-[#FFAB19] text-white px-2 py-1 rounded text-xs w-fit -ml-1 -mt-1 mb-1.5">重複無限次</div>
+                                <div class="scratch-control block-c-outer border-[#FFAB19] bg-[#FFAB19]/20 p-2 ml-1">
+                                    <div class="bg-[#FFAB19] text-white px-2 py-1 rounded flex items-center gap-1 flex-wrap -ml-1 -mt-1 mb-1.5">
+                                        如果 <span class="scratch-sensing block-boolean text-xs">碰到 <span class="block-dropdown">勇者 ▾</span> ?</span> 那麼
+                                    </div>
+                                    <div class="scratch-variable block-stack px-3 py-1.5 w-fit ml-2">變數 <span class="block-dropdown">分數 ▾</span> 改變 <span class="block-input">1</span></div>
+                                    <div class="scratch-looks block-stack px-3 py-1.5 w-fit ml-2 mt-0.5">隱藏</div>
+                                    <div id="t3-blk-stop" class="scratch-control block-cap px-3 py-1.5 w-fit ml-2 mt-0.5 ring-2 ring-emerald-400">停止 <span class="block-dropdown">這個程式 ▾</span></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 寫法 3 積木 -->
+                        <div id="t3-blocks-3" class="hidden bg-slate-50 p-4 rounded-xl border border-slate-200 font-bold text-xs sm:text-sm space-y-0.5">
+                            <div class="scratch-event block-hat px-3 py-2 w-fit">當 🚩 被點擊</div>
+                            <div class="scratch-looks block-stack px-3 py-1.5 w-fit">顯示</div>
+                            <div id="t3-blk-wait" class="scratch-control block-stack px-3 py-2 w-fit flex items-center gap-1 flex-wrap ring-2 ring-emerald-400">
+                                等待直到 <span class="scratch-sensing block-boolean text-xs">碰到 <span class="block-dropdown">勇者 ▾</span> ?</span>
+                            </div>
+                            <div class="scratch-variable block-stack px-3 py-1.5 w-fit">變數 <span class="block-dropdown">分數 ▾</span> 改變 <span class="block-input">1</span></div>
+                            <div class="scratch-looks block-stack px-3 py-1.5 w-fit">隱藏</div>
+                        </div>
+
+                        <div id="t3-explain-box" class="mt-4 bg-rose-50 p-3.5 rounded-xl border border-rose-200 text-xs sm:text-sm text-rose-950 leading-relaxed">
+                            <strong>😱 為什麼隱藏了還會暴衝？</strong><br>
+                            在 Scratch 裡，「隱藏」只是讓寶藏變隱形，但它還留在原地！只要「重複無限次」還在跑，勇者站在上面每秒就會被重複加分 30 次！
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end">
+                        <button onclick="switchTab(3)" class="bg-amber-500 hover:bg-amber-600 text-white font-black px-6 py-3 rounded-xl shadow-md transition-all flex items-center gap-2 cursor-pointer">
+                            挑戰最後關卡：銀級小測驗 <span>🥈</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 任務四：銀級認證小測驗 -->
+        <!-- ========================================== -->
+        <section id="panel-3" class="tab-panel hidden space-y-5">
+            <div class="bg-white rounded-2xl p-5 shadow-sm border-l-8 border-sky-400">
+                <h2 class="text-lg sm:text-xl font-black text-slate-900">🥈 銀級認證小測驗（解鎖銀級先備徽章）</h2>
+                <p class="text-sm text-slate-600 mt-1">
+                    答對下面 3 題，就能解鎖「銀級：寶物獵人」先備知識通關徽章與考場必背口訣！
+                </p>
+            </div>
+
+            <div class="space-y-4">
+                <!-- 第 1 題 -->
+                <div class="bg-white p-5 rounded-2xl shadow-md border-2 border-slate-100">
+                    <p class="font-black text-base sm:text-lg text-slate-800 mb-3">
+                        <span class="inline-block bg-sky-500 text-white text-xs px-2.5 py-1 rounded-lg mr-2">第 1 題</span>
+                        遊戲按下綠旗重新開始時，分數卻還保留上一局的 5 分，最可能是少了哪一塊積木？
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <button onclick="answerQuiz(0, 0, true)" class="q-opt-0 text-left px-4 py-3 rounded-xl border-2 border-slate-200 hover:border-sky-400 hover:bg-sky-50 font-bold text-sm transition-all cursor-pointer">A. 變數 [分數] 設為 0</button>
+                        <button onclick="answerQuiz(0, 1, false)" class="q-opt-0 text-left px-4 py-3 rounded-xl border-2 border-slate-200 hover:border-sky-400 hover:bg-sky-50 font-bold text-sm transition-all cursor-pointer">B. 變數 [分數] 改變 1</button>
+                        <button onclick="answerQuiz(0, 2, false)" class="q-opt-0 text-left px-4 py-3 rounded-xl border-2 border-slate-200 hover:border-sky-400 hover:bg-sky-50 font-bold text-sm transition-all cursor-pointer">C. 碰到邊緣就反彈</button>
+                        <button onclick="answerQuiz(0, 3, false)" class="q-opt-0 text-left px-4 py-3 rounded-xl border-2 border-slate-200 hover:border-sky-400 hover:bg-sky-50 font-bold text-sm transition-all cursor-pointer">D. 隱藏</button>
+                    </div>
+                    <div id="q-feedback-0" class="hidden mt-3 p-3 rounded-xl text-sm font-bold"></div>
+                </div>
+
+                <!-- 第 2 題 -->
+                <div class="bg-white p-5 rounded-2xl shadow-md border-2 border-slate-100">
+                    <p class="font-black text-base sm:text-lg text-slate-800 mb-3">
+                        <span class="inline-block bg-sky-500 text-white text-xs px-2.5 py-1 rounded-lg mr-2">第 2 題</span>
+                        勇者明明走過去碰到寶物了，寶物卻完全沒消失也沒加分，最可能是哪裡出錯？
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <button onclick="answerQuiz(1, 0, false)" class="q-opt-1 text-left px-4 py-3 rounded-xl border-2 border-slate-200 hover:border-sky-400 hover:bg-sky-50 font-bold text-sm transition-all cursor-pointer">A. 勇者的帽子顏色畫錯了</button>
+                        <button onclick="answerQuiz(1, 1, true)" class="q-opt-1 text-left px-4 py-3 rounded-xl border-2 border-slate-200 hover:border-sky-400 hover:bg-sky-50 font-bold text-sm transition-all cursor-pointer">B. 沒有用「重複無限次」包住「如果...那麼」</button>
+                        <button onclick="answerQuiz(1, 2, false)" class="q-opt-1 text-left px-4 py-3 rounded-xl border-2 border-slate-200 hover:border-sky-400 hover:bg-sky-50 font-bold text-sm transition-all cursor-pointer">C. 忘記把背景音樂關掉</button>
+                        <button onclick="answerQuiz(1, 3, false)" class="q-opt-1 text-left px-4 py-3 rounded-xl border-2 border-slate-200 hover:border-sky-400 hover:bg-sky-50 font-bold text-sm transition-all cursor-pointer">D. 忘記設定迴轉方式為左右翻轉</button>
+                    </div>
+                    <div id="q-feedback-1" class="hidden mt-3 p-3 rounded-xl text-sm font-bold"></div>
+                </div>
+
+                <!-- 第 3 題 -->
+                <div class="bg-white p-5 rounded-2xl shadow-md border-2 border-slate-100">
+                    <p class="font-black text-base sm:text-lg text-slate-800 mb-3">
+                        <span class="inline-block bg-sky-500 text-white text-xs px-2.5 py-1 rounded-lg mr-2">第 3 題</span>
+                        勇者碰到寶物後，寶物雖然已經「隱藏」了，但分數卻瞬間暴衝到 50 分！以下哪種改法可以解決？
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <button onclick="answerQuiz(2, 0, false)" class="q-opt-2 text-left px-4 py-3 rounded-xl border-2 border-slate-200 hover:border-sky-400 hover:bg-sky-50 font-bold text-sm transition-all cursor-pointer">A. 把寶物縮小到 10%</button>
+                        <button onclick="answerQuiz(2, 1, false)" class="q-opt-2 text-left px-4 py-3 rounded-xl border-2 border-slate-200 hover:border-sky-400 hover:bg-sky-50 font-bold text-sm transition-all cursor-pointer">B. 多放三個「隱藏」積木</button>
+                        <button onclick="answerQuiz(2, 2, true)" class="q-opt-2 text-left px-4 py-3 rounded-xl border-2 border-slate-200 hover:border-sky-400 hover:bg-sky-50 font-bold text-sm transition-all cursor-pointer">C. 在隱藏後面加上「停止 [這個程式]」，或改用「等待直到 &lt;碰到 勇者 ?&gt;」</button>
+                        <button onclick="answerQuiz(2, 3, false)" class="q-opt-2 text-left px-4 py-3 rounded-xl border-2 border-slate-200 hover:border-sky-400 hover:bg-sky-50 font-bold text-sm transition-all cursor-pointer">D. 把「分數改變 1」改成「分數設為 1」</button>
+                    </div>
+                    <div id="q-feedback-2" class="hidden mt-3 p-3 rounded-xl text-sm font-bold"></div>
+                </div>
+            </div>
+
+            <!-- 過關徽章慶祝卡片 -->
+            <div id="badge-reward" class="hidden relative overflow-hidden bg-gradient-to-br from-slate-100 via-sky-50 to-amber-50 border-4 border-sky-400 rounded-3xl p-6 sm:p-8 text-center shadow-xl">
+                <div id="confetti-layer" class="absolute inset-0 pointer-events-none"></div>
+                <div class="relative z-10 flex flex-col items-center">
+                    <div class="w-24 h-24 rounded-full bg-gradient-to-tr from-slate-400 via-sky-200 to-white flex items-center justify-center text-5xl shadow-lg border-4 border-amber-300 mb-4 animate-bounce">
+                        🥈
+                    </div>
+                    <span class="bg-sky-600 text-white text-xs font-black px-3.5 py-1 rounded-full mb-2">全數答對！完美通關！</span>
+                    <h3 class="text-2xl sm:text-3xl font-black text-slate-900">銀級：寶物獵人 先備知識通關徽章</h3>
+                    <p class="text-sm sm:text-base text-slate-700 mt-2 max-w-lg">
+                        太厲害了！你已經成功破解銀級最常見的分數暴衝地雷！進考場前，記得把這三句必背口訣記在心裡喔：
+                    </p>
+
+                    <!-- 銀級考場必背口訣 -->
+                    <div class="mt-5 w-full max-w-xl grid grid-cols-1 sm:grid-cols-3 gap-3 text-left">
+                        <div class="bg-white/90 p-3.5 rounded-2xl border-2 border-orange-200 shadow-sm">
+                            <div class="text-orange-600 font-black text-xs mb-1">口訣 1｜初始化</div>
+                            <div class="font-black text-slate-800 text-sm">綠旗要「歸零＋顯示」</div>
+                        </div>
+                        <div class="bg-white/90 p-3.5 rounded-2xl border-2 border-sky-200 shadow-sm">
+                            <div class="text-sky-600 font-black text-xs mb-1">口訣 2｜持續偵測</div>
+                            <div class="font-black text-slate-800 text-sm">碰撞要用「重複無限次」</div>
+                        </div>
+                        <div class="bg-white/90 p-3.5 rounded-2xl border-2 border-emerald-200 shadow-sm">
+                            <div class="text-emerald-600 font-black text-xs mb-1">口訣 3｜防暴衝</div>
+                            <div class="font-black text-slate-800 text-sm">吃掉後「停止」或用「等待直到」</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="text-center py-4 text-xs text-slate-500 font-medium">
+        國小五年級期末 Scratch 程式能力認證｜《神秘森林大冒險》02 銀級賽前自學網
+    </footer>
+
+    <script>
+        // ==========================================
+        // 全域分頁與進度管理
+        // ==========================================
+        let currentTab = 0;
+        const visitedTabs = [true, false, false, false];
+
+        function switchTab(index) {
+            currentTab = index;
+            visitedTabs[index] = true;
+
+            document.querySelectorAll('.tab-panel').forEach((el, i) => {
+                el.classList.toggle('hidden', i !== index);
+            });
+
+            document.querySelectorAll('.tab-btn').forEach((btn, i) => {
+                if (i === index) {
+                    btn.className = 'tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 px-2 sm:px-4 rounded-xl font-bold text-xs sm:text-sm transition-all bg-sky-600 text-white shadow-md cursor-pointer';
+                } else {
+                    btn.className = 'tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 px-2 sm:px-4 rounded-xl font-bold text-xs sm:text-sm transition-all bg-sky-50 text-sky-900 hover:bg-sky-100 cursor-pointer';
+                }
+            });
+
+            const count = visitedTabs.filter(Boolean).length;
+            document.getElementById('progress-bar').style.width = `${(count / 4) * 100}%`;
+            document.getElementById('progress-text').textContent = `${count}/4`;
+
+            clearAllKeys();
+        }
+
+        // ==========================================
+        // 任務一：變數百寶袋邏輯
+        // ==========================================
+        let t1Mode = 'A';
+        let t1Score = 0;
+
+        function setT1Mode(mode) {
+            t1Mode = mode;
+            const btnA = document.getElementById('t1-btn-a');
+            const btnB = document.getElementById('t1-btn-b');
+            const blkMiss = document.getElementById('t1-blk-missing');
+            const blkReset = document.getElementById('t1-blk-reset');
+            document.getElementById('t1-feedback').classList.add('hidden');
+
+            if (mode === 'A') {
+                btnA.className = 'px-3 py-2 rounded-lg text-xs sm:text-sm font-black transition-all bg-rose-500 text-white shadow-sm cursor-pointer';
+                btnB.className = 'px-3 py-2 rounded-lg text-xs sm:text-sm font-black transition-all text-slate-600 hover:text-slate-900 cursor-pointer';
+                blkMiss.classList.remove('hidden');
+                blkReset.classList.add('hidden');
+            } else {
+                btnB.className = 'px-3 py-2 rounded-lg text-xs sm:text-sm font-black transition-all bg-emerald-600 text-white shadow-sm cursor-pointer';
+                btnA.className = 'px-3 py-2 rounded-lg text-xs sm:text-sm font-black transition-all text-slate-600 hover:text-slate-900 cursor-pointer';
+                blkMiss.classList.add('hidden');
+                blkReset.classList.remove('hidden');
+            }
+        }
+
+        function flashBlock(id, ms = 450) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.add('block-glow');
+            setTimeout(() => el.classList.remove('block-glow'), ms);
+        }
+
+        function t1CollectGem() {
+            t1Score += 1;
+            document.getElementById('t1-score-val').textContent = t1Score;
+            flashBlock('t1-blk-add', 350);
+
+            const gem = document.getElementById('t1-gem');
+            gem.style.transform = 'scale(1.25)';
+            setTimeout(() => gem.style.transform = '', 180);
+        }
+
+        function t1GreenFlag() {
+            flashBlock('t1-blk-hat', 500);
+            const fb = document.getElementById('t1-feedback');
+            fb.classList.remove('hidden', 'bg-rose-600', 'bg-emerald-600', 'text-white');
+
+            if (t1Mode === 'A') {
+                if (t1Score > 0) {
+                    fb.classList.add('bg-rose-600', 'text-white');
+                    fb.textContent = `❌ 糟了！新一局還沒開始就已經有 ${t1Score} 分了！（因為忘記放「設為 0」）`;
+                } else {
+                    fb.classList.add('bg-amber-500', 'text-white');
+                    fb.textContent = '💡 先按幾次「撿到寶物 (+1)」，再按綠旗看看分數會不會歸零！';
+                }
+            } else {
+                t1Score = 0;
+                document.getElementById('t1-score-val').textContent = t1Score;
+                flashBlock('t1-blk-reset', 650);
+                fb.classList.add('bg-emerald-600', 'text-white');
+                fb.textContent = '✅ 太棒了！按下綠旗後分數立刻歸零，這才是正確的初始化！';
+            }
+        }
+
+        // ==========================================
+        // 共用鍵盤與虛擬方向鍵 (支援方向鍵 + WASD)
+        // ==========================================
+        const activeKeys = { up: false, down: false, left: false, right: false };
+
+        function mapKeyToDir(key) {
+            const k = key.toLowerCase();
+            if (key === 'ArrowUp' || k === 'w') return 'up';
+            if (key === 'ArrowDown' || k === 's') return 'down';
+            if (key === 'ArrowLeft' || k === 'a') return 'left';
+            if (key === 'ArrowRight' || k === 'd') return 'right';
+            return null;
+        }
+
+        function clearAllKeys() {
+            activeKeys.up = activeKeys.down = activeKeys.left = activeKeys.right = false;
+            document.querySelectorAll('.dpad-btn').forEach(b => b.classList.remove('pressed'));
+        }
+
+        window.addEventListener('keydown', (e) => {
+            const dir = mapKeyToDir(e.key);
+            if (dir) {
+                if (currentTab === 1 || currentTab === 2) {
+                    e.preventDefault();
+                }
+                activeKeys[dir] = true;
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            const dir = mapKeyToDir(e.key);
+            if (dir) activeKeys[dir] = false;
+        });
+
+        document.querySelectorAll('.dpad-btn').forEach(btn => {
+            const dir = mapKeyToDir(btn.getAttribute('data-key'));
+            const start = (e) => {
+                e.preventDefault();
+                btn.classList.add('pressed');
+                if (dir) activeKeys[dir] = true;
+            };
+            const end = (e) => {
+                e.preventDefault();
+                btn.classList.remove('pressed');
+                if (dir) activeKeys[dir] = false;
+            };
+            btn.addEventListener('pointerdown', start);
+            btn.addEventListener('pointerup', end);
+            btn.addEventListener('pointerleave', end);
+            btn.addEventListener('pointercancel', end);
+        });
+
+        // ==========================================
+        // 任務二：雷達碰撞偵測邏輯
+        // ==========================================
+        let t2Mode = 'A';
+        let t2HeroPos = { x: 20, y: 50, facingLeft: false }; // 百分比座標
+        const t2GemPos = { x: 78, y: 50 };
+        let t2RadarActive = false;
+        let t2GemVisible = true;
+        let t2ModeAHintShown = false;
+
+        function setT2Mode(mode) {
+            t2Mode = mode;
+            const btnA = document.getElementById('t2-btn-a');
+            const btnB = document.getElementById('t2-btn-b');
+            const blkA = document.getElementById('t2-blocks-a');
+            const blkB = document.getElementById('t2-blocks-b');
+
+            if (mode === 'A') {
+                btnA.className = 'px-3 py-2 rounded-lg text-xs sm:text-sm font-black transition-all bg-rose-500 text-white shadow-sm cursor-pointer';
+                btnB.className = 'px-3 py-2 rounded-lg text-xs sm:text-sm font-black transition-all text-slate-600 hover:text-slate-900 cursor-pointer';
+                blkA.classList.remove('hidden');
+                blkB.classList.add('hidden');
+            } else {
+                btnB.className = 'px-3 py-2 rounded-lg text-xs sm:text-sm font-black transition-all bg-emerald-600 text-white shadow-sm cursor-pointer';
+                btnA.className = 'px-3 py-2 rounded-lg text-xs sm:text-sm font-black transition-all text-slate-600 hover:text-slate-900 cursor-pointer';
+                blkA.classList.add('hidden');
+                blkB.classList.remove('hidden');
+            }
+            runT2GreenFlag();
+        }
+
+        function runT2GreenFlag() {
+            t2HeroPos = { x: 20, y: 50, facingLeft: false };
+            t2GemVisible = true;
+            t2ModeAHintShown = false;
+            document.getElementById('t2-gem').classList.remove('hidden');
+            document.getElementById('t2-toast').classList.add('hidden');
+            renderT2Hero();
+
+            const status = document.getElementById('t2-radar-status');
+            const foreverBlk = document.getElementById('t2-b-forever');
+            foreverBlk.classList.remove('radar-pulse');
+
+            if (t2Mode === 'A') {
+                t2RadarActive = false;
+                flashBlock('t2-a-hat', 300);
+                flashBlock('t2-a-show', 300);
+                flashBlock('t2-a-if', 350);
+                status.className = 'text-xs font-black px-3 py-1.5 rounded-full bg-rose-100 text-rose-800';
+                status.textContent = '⏹️ 程式在 0.01 秒內檢查完就結束了！';
+            } else {
+                t2RadarActive = true;
+                flashBlock('t2-b-hat', 300);
+                flashBlock('t2-b-show', 300);
+                foreverBlk.classList.add('radar-pulse');
+                status.className = 'text-xs font-black px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-800';
+                status.textContent = '📡 雷達持續運作中！快去碰寶石！';
+            }
+        }
+
+        function renderT2Hero() {
+            const hero = document.getElementById('t2-hero');
+            const svg = document.getElementById('t2-hero-svg');
+            hero.style.left = `${t2HeroPos.x}%`;
+            hero.style.top = `${t2HeroPos.y}%`;
+            svg.style.transform = t2HeroPos.facingLeft ? 'scaleX(-1)' : 'scaleX(1)';
+        }
+
+        // ==========================================
+        // 任務三：防作弊大作戰邏輯
+        // ==========================================
+        let t3Mode = 1; // 1: 地雷, 2: 停止這個程式, 3: 等待直到
+        let t3HeroPos = { x: 20, y: 50, facingLeft: false };
+        const t3TreasurePos = { x: 75, y: 50 };
+        let t3Score = 0;
+        let t3TreasureVisible = true;
+        let t3ScriptStopped = false;
+        let t3BugFrameCounter = 0;
+
+        function setT3Mode(mode) {
+            t3Mode = mode;
+            const titles = {
+                1: '寫法 1：只隱藏沒停止 ❌ (地雷)',
+                2: '寫法 2：隱藏＋停止這個程式 ✅',
+                3: '寫法 3：等待直到 (超簡潔) ✅'
+            };
+            const explains = {
+                1: '<strong>😱 為什麼隱藏了還會暴衝？</strong><br>在 Scratch 裡，「隱藏」只是讓寶藏變隱形，但它還留在原地！只要「重複無限次」還在跑，勇者站在上面每秒就會被重複加分！',
+                2: '<strong>✅ 銀級正解 A：停止 [這個程式]</strong><br>加分並隱藏後，立刻把這段重複無限次的程式停掉，就算勇者站在原地摩擦也不會再重複加分！',
+                3: '<strong>✅ 銀級正解 B：等待直到 &lt;碰到 勇者 ?&gt;</strong><br>不用重複無限次，程式會乖乖停在「等待直到」那一行，碰到後加 1 分、隱藏，程式自然結束，乾淨又無 Bug！'
+            };
+
+            [1, 2, 3].forEach(i => {
+                const btn = document.getElementById(`t3-btn-${i}`);
+                const blk = document.getElementById(`t3-blocks-${i}`);
+                if (i === mode) {
+                    btn.className = i === 1
+                        ? 'px-3 py-2.5 rounded-xl text-xs sm:text-sm font-black transition-all bg-rose-600 text-white shadow-md cursor-pointer'
+                        : 'px-3 py-2.5 rounded-xl text-xs sm:text-sm font-black transition-all bg-emerald-600 text-white shadow-md cursor-pointer';
+                    blk.classList.remove('hidden');
+                } else {
+                    btn.className = 'px-3 py-2.5 rounded-xl text-xs sm:text-sm font-black transition-all bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer';
+                    blk.classList.add('hidden');
+                }
+            });
+
+            document.getElementById('t3-block-title').textContent = titles[mode];
+            const expBox = document.getElementById('t3-explain-box');
+            expBox.innerHTML = explains[mode];
+            expBox.className = mode === 1
+                ? 'mt-4 bg-rose-50 p-3.5 rounded-xl border border-rose-200 text-xs sm:text-sm text-rose-950 leading-relaxed'
+                : 'mt-4 bg-emerald-50 p-3.5 rounded-xl border border-emerald-200 text-xs sm:text-sm text-emerald-950 leading-relaxed';
+
+            resetT3Stage();
+        }
+
+        function resetT3Stage() {
+            t3HeroPos = { x: 20, y: 50, facingLeft: false };
+            t3Score = 0;
+            t3TreasureVisible = true;
+            t3ScriptStopped = false;
+            t3BugFrameCounter = 0;
+
+            document.getElementById('t3-score-val').textContent = '0';
+            document.getElementById('t3-treasure').classList.remove('hidden');
+            document.getElementById('t3-banner').classList.add('hidden');
+            document.getElementById('t3-pop-layer').innerHTML = '';
+
+            const pill = document.getElementById('t3-status-pill');
+            if (t3Mode === 1) {
+                pill.className = 'text-xs font-black px-3 py-1.5 rounded-full bg-rose-100 text-rose-800';
+                pill.textContent = '⚠️ 地雷模式：試著站到金色寶藏上別動！';
+            } else {
+                pill.className = 'text-xs font-black px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-800';
+                pill.textContent = '🛡️ 防作弊已開啟：試著站上去摩擦看看！';
+            }
+            renderT3Hero();
+        }
+
+        function renderT3Hero() {
+            const hero = document.getElementById('t3-hero');
+            const svg = document.getElementById('t3-hero-svg');
+            hero.style.left = `${t3HeroPos.x}%`;
+            hero.style.top = `${t3HeroPos.y}%`;
+            svg.style.transform = t3HeroPos.facingLeft ? 'scaleX(-1)' : 'scaleX(1)';
+        }
+
+        function spawnPlusOne(isBug) {
+            const layer = document.getElementById('t3-pop-layer');
+            const pop = document.createElement('div');
+            pop.className = `plus-one-pop text-lg sm:text-xl ${isBug ? 'text-rose-400' : 'text-amber-300'}`;
+            pop.textContent = '+1';
+            const jitterX = (Math.random() - 0.5) * 10;
+            pop.style.left = `${t3TreasurePos.x + jitterX}%`;
+            pop.style.top = `${t3TreasurePos.y - 6}%`;
+            layer.appendChild(pop);
+            setTimeout(() => pop.remove(), 650);
+        }
+
+        // ==========================================
+        // 主動畫迴圈 (處理任務二與任務三的移動與碰撞)
+        // ==========================================
+        function gameLoop() {
+            // 任務二移動與碰撞
+            if (currentTab === 1) {
+                const speed = 0.85;
+                let moved = false;
+                if (activeKeys.up)    { t2HeroPos.y = Math.max(10, t2HeroPos.y - speed * 1.25); moved = true; }
+                if (activeKeys.down)  { t2HeroPos.y = Math.min(90, t2HeroPos.y + speed * 1.25); moved = true; }
+                if (activeKeys.left)  { t2HeroPos.x = Math.max(8, t2HeroPos.x - speed); t2HeroPos.facingLeft = true; moved = true; }
+                if (activeKeys.right) { t2HeroPos.x = Math.min(92, t2HeroPos.x + speed); t2HeroPos.facingLeft = false; moved = true; }
+                if (moved) renderT2Hero();
+
+                const dist = Math.hypot(t2HeroPos.x - t2GemPos.x, t2HeroPos.y - t2GemPos.y);
+                if (dist < 11 && t2GemVisible) {
+                    const toast = document.getElementById('t2-toast');
+                    if (t2Mode === 'A' && !t2ModeAHintShown) {
+                        t2ModeAHintShown = true;
+                        toast.className = 'absolute bottom-3 left-3 right-3 px-4 py-2.5 rounded-xl font-black text-xs sm:text-sm text-center shadow-lg bg-rose-600 text-white';
+                        toast.textContent = '❌ 沒反應！因為程式在按下綠旗的 0.01 秒就檢查完了，之後就不理你啦！';
+                    } else if (t2Mode === 'B' && t2RadarActive) {
+                        t2GemVisible = false;
+                        document.getElementById('t2-gem').classList.add('hidden');
+                        flashBlock('t2-b-touch', 700);
+                        flashBlock('t2-b-hide', 700);
+                        toast.className = 'absolute bottom-3 left-3 right-3 px-4 py-2.5 rounded-xl font-black text-xs sm:text-sm text-center shadow-lg bg-emerald-600 text-white';
+                        toast.textContent = '✅ 偵測成功！「重複無限次」雷達抓到勇者碰到寶石，寶石消失了！';
+                    }
+                }
+            }
+
+            // 任務三移動與碰撞
+            if (currentTab === 2) {
+                const speed = 0.85;
+                let moved = false;
+                if (activeKeys.up)    { t3HeroPos.y = Math.max(10, t3HeroPos.y - speed * 1.25); moved = true; }
+                if (activeKeys.down)  { t3HeroPos.y = Math.min(90, t3HeroPos.y + speed * 1.25); moved = true; }
+                if (activeKeys.left)  { t3HeroPos.x = Math.max(8, t3HeroPos.x - speed); t3HeroPos.facingLeft = true; moved = true; }
+                if (activeKeys.right) { t3HeroPos.x = Math.min(92, t3HeroPos.x + speed); t3HeroPos.facingLeft = false; moved = true; }
+                if (moved) renderT3Hero();
+
+                const dist = Math.hypot(t3HeroPos.x - t3TreasurePos.x, t3HeroPos.y - t3TreasurePos.y);
+                const touching = dist < 11.5;
+
+                if (touching && !t3ScriptStopped) {
+                    const banner = document.getElementById('t3-banner');
+
+                    if (t3Mode === 1) {
+                        // 地雷模式：隱藏後依然持續加分！
+                        if (t3TreasureVisible) {
+                            t3TreasureVisible = false;
+                            document.getElementById('t3-treasure').classList.add('hidden');
+                        }
+                        t3BugFrameCounter++;
+                        if (t3BugFrameCounter % 5 === 1) {
+                            t3Score += 1;
+                            document.getElementById('t3-score-val').textContent = t3Score;
+                            spawnPlusOne(true);
+                        }
+                        if (t3Score >= 3) {
+                            banner.className = 'absolute bottom-3 left-3 right-3 px-3 py-2 rounded-xl font-black text-xs sm:text-sm text-center shadow-lg bg-rose-600 text-white';
+                            banner.textContent = '🚨 分數暴衝 Bug！寶藏雖然隱藏了，但「重複無限次」還在偷加分！';
+                        }
+                    } else {
+                        // 正解模式 2 & 3：只加 1 分並停止
+                        t3Score += 1;
+                        t3TreasureVisible = false;
+                        t3ScriptStopped = true;
+                        document.getElementById('t3-score-val').textContent = t3Score;
+                        document.getElementById('t3-treasure').classList.add('hidden');
+                        spawnPlusOne(false);
+
+                        if (t3Mode === 2) flashBlock('t3-blk-stop', 800);
+                        if (t3Mode === 3) flashBlock('t3-blk-wait', 800);
+
+                        banner.className = 'absolute bottom-3 left-3 right-3 px-3 py-2 rounded-xl font-black text-xs sm:text-sm text-center shadow-lg bg-emerald-600 text-white';
+                        banner.textContent = '✅ 完美防作弊！分數精準 +1，站在原地再怎麼摩擦都不會暴衝！';
+                    }
+                }
+            }
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        // ==========================================
+        // 任務四：銀級認證小測驗
+        // ==========================================
+        const quizSolved = [false, false, false];
+        const quizExplanations = [
+            {
+                ok: '🎉 答對了！綠旗點擊時放上「變數 [分數] 設為 0」，才能確保每局都從 0 分公平開始！',
+                no: '💪 再想一下喔！要讓分數「歸零」重新開始，應該用「設為 0」還是「改變 1」呢？'
+            },
+            {
+                ok: '🎉 完全正確！沒有「重複無限次」包住「如果...那麼」，電腦只會在綠旗按下的 0.01 秒檢查一次就結束囉！',
+                no: '💪 提示一下：還記得任務二的「持續偵測雷達」嗎？要讓電腦一直檢查，外面要包哪一塊橘色積木？'
+            },
+            {
+                ok: '🎉 太神啦！加上「停止 [這個程式]」或改用「等待直到」，就能徹底根治隱藏後還在偷加分的暴衝 Bug！',
+                no: '💪 再試試看！寶物已經隱藏了卻還在一直加分，代表那段偵測程式「還沒停下來」喔！'
+            }
+        ];
+
+        function answerQuiz(qIndex, optIndex, isCorrect) {
+            const buttons = document.querySelectorAll(`.q-opt-${qIndex}`);
+            const fb = document.getElementById(`q-feedback-${qIndex}`);
+
+            buttons.forEach((btn, idx) => {
+                btn.classList.remove('border-emerald-500', 'bg-emerald-100', 'text-emerald-900', 'border-rose-400', 'bg-rose-50', 'text-rose-800');
+                if (idx === optIndex) {
+                    if (isCorrect) {
+                        btn.classList.add('border-emerald-500', 'bg-emerald-100', 'text-emerald-900');
+                    } else {
+                        btn.classList.add('border-rose-400', 'bg-rose-50', 'text-rose-800');
+                    }
+                }
+            });
+
+            fb.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-900', 'bg-rose-100', 'text-rose-900');
+            if (isCorrect) {
+                fb.classList.add('bg-emerald-100', 'text-emerald-900');
+                fb.textContent = quizExplanations[qIndex].ok;
+                quizSolved[qIndex] = true;
+                checkAllQuizSolved();
+            } else {
+                fb.classList.add('bg-rose-100', 'text-rose-900');
+                fb.textContent = quizExplanations[qIndex].no;
+            }
+        }
+
+        function checkAllQuizSolved() {
+            if (quizSolved.every(Boolean)) {
+                const reward = document.getElementById('badge-reward');
+                if (reward.classList.contains('hidden')) {
+                    reward.classList.remove('hidden');
+                    spawnConfetti();
+                    reward.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }
+        }
+
+        function spawnConfetti() {
+            const layer = document.getElementById('confetti-layer');
+            layer.innerHTML = '';
+            const colors = ['#38bdf8', '#f59e0b', '#10b981', '#818cf8', '#f43f5e'];
+            for (let i = 0; i < 40; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece rounded-sm';
+                piece.style.left = `${Math.random() * 100}%`;
+                piece.style.backgroundColor = colors[i % colors.length];
+                piece.style.animationDelay = `${Math.random() * 0.7}s`;
+                layer.appendChild(piece);
+            }
+        }
+
+        // 啟動初始化與主迴圈
+        window.onload = function () {
+            renderT2Hero();
+            renderT3Hero();
+            requestAnimationFrame(gameLoop);
+        };
+    </script>
+</body>
+</html>
