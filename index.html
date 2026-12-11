@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏰 神秘森林大冒險：勇者認證總部</title>
+    <!-- 載入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 載入 Google Fonts: Noto Sans TC -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+            background-color: #061816;
+            background-image:
+                radial-gradient(circle at 12% 15%, rgba(16, 185, 129, 0.16), transparent 40%),
+                radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.14), transparent 40%),
+                radial-gradient(circle at 50% 90%, rgba(251, 191, 36, 0.10), transparent 45%),
+                radial-gradient(#133630 1.2px, transparent 1.2px);
+            background-size: 100% 100%, 100% 100%, 100% 100%, 26px 26px;
+        }
+
+        /* 羊皮紙與星光金卡片裝飾 */
+        .rpg-card {
+            background: rgba(11, 32, 34, 0.90);
+            border: 1.5px solid rgba(52, 211, 153, 0.28);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        }
+        .gold-border {
+            border: 2px solid transparent;
+            background-image: linear-gradient(#0b2022, #0b2022), linear-gradient(135deg, #fbbf24, #34d399, #38bdf8);
+            background-origin: border-box;
+            background-clip: padding-box, border-box;
+        }
+        .legend-card-border {
+            border: 2px solid transparent;
+            background-image: linear-gradient(#11152c, #11152c), linear-gradient(135deg, #00f5d4, #c77dff, #ffd700);
+            background-origin: border-box;
+            background-clip: padding-box, border-box;
+        }
+
+        /* 隱藏捲軸但保留捲動功能 */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* 淡入動畫 */
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade {
+            animation: fadeSlide 0.3s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col">
+
+    <!-- 全域提示訊息 Toast (取代 alert) -->
+    <div id="global-toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm px-5 py-3.5 rounded-2xl shadow-2xl border-2 font-bold text-sm transition-all"></div>
+
+    <!-- 頂部標題與導覽列 -->
+    <header class="bg-gradient-to-r from-[#051a17] via-[#0a2926] to-[#0c2338] border-b-2 border-amber-400/70 sticky top-0 z-40 shadow-xl backdrop-blur">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+            <!-- Logo 與站名 -->
+            <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab(0)">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-300 via-emerald-400 to-teal-600 text-slate-950 flex items-center justify-center text-2xl shadow-lg border-2 border-amber-100 shrink-0">
+                    🏰
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-[11px] font-black bg-amber-400 text-slate-950 px-2 py-0.5 rounded-full">五年級 Scratch 期末認證</span>
+                        <span id="conn-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-amber-300 border border-amber-400/40">
+                            🧪 展示模擬模式
+                        </span>
+                    </div>
+                    <h1 class="text-base sm:text-xl font-black tracking-tight text-white">神秘森林大冒險：勇者認證總部</h1>
+                </div>
+            </div>
+
+            <!-- 右上角：老師連線設定按鈕 -->
+            <button onclick="openSettingsModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 text-slate-300 hover:text-amber-300 border border-slate-700 text-xs font-bold transition-all cursor-pointer shrink-0">
+                <span>⚙️</span>
+                <span class="hidden sm:inline">老師連線設定</span>
+            </button>
+        </div>
+
+        <!-- 五大分頁導覽列 -->
+        <nav class="bg-[#041412]/90 border-t border-emerald-900/70">
+            <div class="max-w-6xl mx-auto px-2 sm:px-4">
+                <div class="grid grid-cols-5 gap-1 sm:gap-2 py-2">
+                    <button onclick="switchTab(0)" class="nav-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-2 px-1 sm:px-3 rounded-xl font-bold text-[11px] sm:text-sm transition-all bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 shadow-md cursor-pointer">
+                        <span class="text-base">🏰</span><span>冒險大廳</span>
+                    </button>
+                    <button onclick="switchTab(1)" class="nav-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-2 px-1 sm:px-3 rounded-xl font-bold text-[11px] sm:text-sm transition-all bg-slate-900/60 text-emerald-100 hover:bg-emerald-900/50 cursor-pointer">
+                        <span class="text-base">⚔️</span><span>特訓傳送門</span>
+                    </button>
+                    <button onclick="switchTab(2)" class="nav-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-2 px-1 sm:px-3 rounded-xl font-bold text-[11px] sm:text-sm transition-all bg-slate-900/60 text-emerald-100 hover:bg-emerald-900/50 cursor-pointer">
+                        <span class="text-base">📜</span><span>冒險日誌</span>
+                    </button>
+                    <button onclick="switchTab(3)" class="nav-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-2 px-1 sm:px-3 rounded-xl font-bold text-[11px] sm:text-sm transition-all bg-slate-900/60 text-emerald-100 hover:bg-emerald-900/50 cursor-pointer">
+                        <span class="text-base">🪪</span><span>勇者護照</span>
+                    </button>
+                    <button onclick="switchTab(4)" class="nav-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-2 px-1 sm:px-3 rounded-xl font-bold text-[11px] sm:text-sm transition-all bg-slate-900/60 text-amber-200 hover:bg-emerald-900/50 cursor-pointer">
+                        <span class="text-base">🏆</span><span>榮譽英雄榜</span>
+                    </button>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- 主要內容區 -->
+    <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1">
+
+        <!-- ========================================================= -->
+        <!-- 分頁 1：🏰 冒險大廳（首頁） -->
+        <!-- ========================================================= -->
+        <section id="tab-0" class="tab-panel animate-fade space-y-6">
+            <!-- 英雄橫幅 -->
+            <div class="gold-border rounded-3xl p-6 sm:p-8 relative overflow-hidden">
+                <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    <div class="lg:col-span-8 space-y-3">
+                        <span id="hq-school-badge" class="inline-block bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 text-xs font-black px-3 py-1 rounded-full">
+                            🌲 單一專案・八階累積闖關認證
+                        </span>
+                        <h2 id="hq-main-title" class="text-2xl sm:text-4xl font-black text-white leading-tight">
+                            歡迎來到《神秘森林大冒險》<br class="hidden sm:inline"><span class="text-amber-300">勇者認證總部</span>！
+                        </h2>
+                        <p class="text-sm sm:text-base text-emerald-100/90 leading-relaxed">
+                            勇者踏入神秘森林，必須運用 Scratch 程式設計收集散落的寶物、閃避怪物機關，最後解鎖出口完成冒險！先去「特訓傳送門」練功，再透過「冒險日誌」紀錄你的成長並繳交作品吧！
+                        </p>
+                        <div class="flex flex-wrap gap-3 pt-2">
+                            <a id="starter-download-btn" href="#download-starter" onclick="handleStarterDownload(event)" class="inline-flex items-center gap-2 bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 active:scale-95 text-slate-950 font-black px-5 py-3 rounded-xl shadow-lg transition-all cursor-pointer text-sm sm:text-base">
+                                <span>⬇️</span> 下載公版起始專案 (.sb3)
+                            </a>
+                            <button onclick="switchTab(1)" class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-black px-5 py-3 rounded-xl shadow-lg transition-all cursor-pointer text-sm sm:text-base">
+                                <span>⚔️</span> 前往八階特訓營
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 最新公告卡片 -->
+                    <div class="lg:col-span-4 bg-[#061816]/90 border border-amber-400/40 rounded-2xl p-4 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm font-black text-amber-300 flex items-center gap-1.5">📢 總部最新公告</span>
+                            <span id="hq-deadline-badge" class="text-[10px] text-emerald-300 bg-emerald-950 px-2 py-0.5 rounded-full">即時同步</span>
+                        </div>
+                        <p id="hq-announcement" class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                            期末 Scratch 認證開跑！請先下載公版起始專案，完成任一等級即可於「冒險日誌」紀錄進度並繳交作品。銅～金級通過後將自動寄送電子證書至學校 Gmail！
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 三階獎勵制度視覺卡片 -->
+            <div class="space-y-3">
+                <h3 class="text-lg sm:text-xl font-black text-amber-300 flex items-center gap-2">
+                    <span>🎁</span> 三階榮譽獎勵制度
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- 銅銀金 -->
+                    <div class="rpg-card rounded-2xl p-5 border-t-4 border-t-amber-400 space-y-2">
+                        <div class="text-2xl">🥉🥈🥇</div>
+                        <h4 class="text-lg font-black text-amber-300">銅 / 銀 / 金級</h4>
+                        <div class="inline-block text-xs font-black bg-sky-500/20 text-sky-300 border border-sky-400/40 px-2.5 py-0.5 rounded-full">
+                            📧 Gmail 自動寄送電子證書
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed pt-1">
+                            通過老師審核後，系統會自動產出專屬 PDF 電子證書，並寄送到你的<strong>學校 Gmail 信箱</strong>留念！
+                        </p>
+                    </div>
+
+                    <!-- 鉑金鑽石大師 -->
+                    <div class="rpg-card rounded-2xl p-5 border-t-4 border-t-purple-400 space-y-2">
+                        <div class="text-2xl">💎💠👑</div>
+                        <h4 class="text-lg font-black text-purple-300">鉑金 / 鑽石 / 大師級</h4>
+                        <div class="inline-block text-xs font-black bg-purple-500/20 text-purple-200 border border-purple-400/40 px-2.5 py-0.5 rounded-full">
+                            📜 頒發紙本署名證書
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed pt-1">
+                            展現進階程式邏輯！除了記錄在勇者護照，老師將親自印製並<strong>親筆簽名頒發精美紙本證書</strong>！
+                        </p>
+                    </div>
+
+                    <!-- 王者傳說 -->
+                    <div class="legend-card-border rounded-2xl p-5 space-y-2 shadow-xl">
+                        <div class="text-2xl">🏆🌟</div>
+                        <h4 class="text-lg font-black text-[#00f5d4]">王者 / 傳說級</h4>
+                        <div class="inline-block text-xs font-black bg-amber-400 text-slate-950 px-2.5 py-0.5 rounded-full">
+                            🎤 全校公開頒獎 ＋ 英雄榜
+                        </div>
+                        <p class="text-xs sm:text-sm text-purple-100 leading-relaxed pt-1">
+                            最高榮譽殿堂！將安排於全校朝會<strong>公開頒獎表揚</strong>，並永久登上總部的「榮譽英雄榜」！
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 八大段位快速導覽表 -->
+            <div class="rpg-card rounded-2xl p-5 space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-lg sm:text-xl font-black text-emerald-300 flex items-center gap-2">
+                        <span>🗺️</span> 八大段位闖關路線圖
+                    </h3>
+                    <span class="text-xs text-slate-400 font-bold">累積制：依序完成解鎖更高稱號</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="home-rank-grid">
+                    <!-- 由 JS 動態產生 01~08 卡片 -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 分頁 2：⚔️ 特訓營傳送門 -->
+        <!-- ========================================================= -->
+        <section id="tab-1" class="tab-panel hidden animate-fade space-y-5">
+            <div class="rpg-card rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-l-8 border-l-emerald-400">
+                <div>
+                    <h2 class="text-xl font-black text-emerald-300">⚔️ 八階先備知識・特訓營傳送門</h2>
+                    <p class="text-sm text-slate-300 mt-1">
+                        點選「🚀 前往特訓」打開該等級的自學互動網，練習完畢後記得按「✅ 標記特訓完成」點亮徽章！
+                    </p>
+                </div>
+                <div class="bg-[#061816] px-4 py-3 rounded-xl border border-emerald-700/60 min-w-[200px]">
+                    <div class="flex justify-between text-xs font-black mb-1.5">
+                        <span class="text-emerald-200">我的特訓進度</span>
+                        <span id="prep-progress-text" class="text-amber-300">0 / 8 完成</span>
+                    </div>
+                    <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden">
+                        <div id="prep-progress-bar" class="h-full bg-gradient-to-r from-emerald-400 to-amber-300 transition-all duration-500" style="width: 0%;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="portal-grid">
+                <!-- 由 JS 動態產生 8 張特訓傳送門卡片 -->
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 分頁 3：📜 冒險日誌（紀錄學習歷程與繳交作品） -->
+        <!-- ========================================================= -->
+        <section id="tab-2" class="tab-panel hidden animate-fade space-y-5">
+            <div class="rpg-card rounded-2xl p-5 border-l-8 border-l-amber-400">
+                <h2 class="text-xl font-black text-amber-300">📜 冒險日誌：學習歷程紀錄與作品繳交</h2>
+                <p class="text-sm text-slate-300 mt-1">
+                    每次特訓打卡、進度更新或正式繳交 Scratch 作品，都可以記錄在這裡，累積專屬於你的勇者成長歷程！
+                </p>
+            </div>
+
+            <form id="log-form" onsubmit="handleLogSubmit(event)" class="rpg-card rounded-2xl p-5 sm:p-7 space-y-5">
+                <!-- 基本資料列 -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-black text-emerald-300 mb-1.5">班級 *</label>
+                        <select id="f-class" required class="w-full bg-[#061816] border border-emerald-700 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white focus:border-amber-400 outline-none">
+                            <option value="501">501 班</option>
+                            <option value="502">502 班</option>
+                            <option value="503">503 班</option>
+                            <option value="504">504 班</option>
+                            <option value="505">505 班</option>
+                            <option value="506">506 班</option>
+                            <option value="507">507 班</option>
+                            <option value="508">508 班</option>
+                            <option value="509">509 班</option>
+                            <option value="510">510 班</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-black text-emerald-300 mb-1.5">座號 (1~35) *</label>
+                        <input id="f-seat" type="number" min="1" max="35" required placeholder="例如：5" class="w-full bg-[#061816] border border-emerald-700 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white focus:border-amber-400 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-black text-emerald-300 mb-1.5">姓名 *</label>
+                        <input id="f-name" type="text" required placeholder="請輸入真實姓名" class="w-full bg-[#061816] border border-emerald-700 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white focus:border-amber-400 outline-none">
+                    </div>
+                </div>
+
+                <!-- Gmail 與 4 碼密語 -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-black text-sky-300 mb-1.5">學校 Gmail 信箱 * <span class="text-slate-400 font-normal">（銅銀金電子證書寄送用）</span></label>
+                        <input id="f-email" type="email" required placeholder="例如：s112001@school.edu.tw" class="w-full bg-[#061816] border border-emerald-700 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white focus:border-amber-400 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-black text-amber-300 mb-1.5">4 碼勇者密語 * <span class="text-slate-400 font-normal">（查詢個人護照用，首次填寫即設定）</span></label>
+                        <input id="f-pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required placeholder="請輸入 4 位數字，例如 1234" class="w-full bg-[#061816] border border-emerald-700 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white focus:border-amber-400 outline-none">
+                    </div>
+                </div>
+
+                <!-- 紀錄類型與挑戰等級 -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-black text-emerald-300 mb-1.5">紀錄類型 *</label>
+                        <select id="f-logtype" class="w-full bg-[#061816] border border-emerald-700 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white focus:border-amber-400 outline-none">
+                            <option value="特訓心得打卡">⚔️ 特訓心得打卡</option>
+                            <option value="製作進度紀錄">🛠️ 製作進度紀錄</option>
+                            <option value="正式繳交認證作品">🏆 正式繳交認證作品</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-black text-emerald-300 mb-1.5">本次挑戰等級 *</label>
+                        <select id="f-rank" onchange="renderDynamicChecklist(this.value)" class="w-full bg-[#061816] border border-emerald-700 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white focus:border-amber-400 outline-none">
+                            <!-- 由 JS 填入 01~08 -->
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 動態自評檢核清單 -->
+                <div class="bg-[#061816] border border-amber-400/40 rounded-2xl p-4 space-y-2.5">
+                    <div class="text-xs font-black text-amber-300 flex items-center gap-1.5">
+                        <span>✅</span> 本等級 Scratch 自評檢核清單（請勾選已完成的功能）：
+                    </div>
+                    <div id="dynamic-checklist" class="space-y-2 text-sm text-slate-200">
+                        <!-- 由 JS 動態產生 3 項檢核 -->
+                    </div>
+                </div>
+
+                <!-- 學習反思 -->
+                <div>
+                    <label class="block text-xs font-black text-emerald-300 mb-1.5">學習反思與解題紀錄 *</label>
+                    <textarea id="f-reflection" rows="3" required placeholder="今天完成了什麼功能？過程中遇到什麼 Bug？你是怎麼修好的？" class="w-full bg-[#061816] border border-emerald-700 rounded-xl px-3.5 py-2.5 text-sm font-medium text-white focus:border-amber-400 outline-none"></textarea>
+                </div>
+
+                <!-- 作品繳交（網址或上傳 .sb3） -->
+                <div class="bg-[#061816] border border-emerald-800 rounded-2xl p-4 space-y-3">
+                    <div class="text-xs font-black text-sky-300">📦 作品繳交（選填：可貼 Scratch 網址，或直接上傳 .sb3 檔案至雲端硬碟）</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-400 mb-1">Scratch 線上作品網址</label>
+                            <input id="f-url" type="url" placeholder="https://scratch.mit.edu/projects/..." class="w-full bg-[#0b2022] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-sky-400">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-400 mb-1">上傳 .sb3 檔案（限 10MB 以內）</label>
+                            <input id="f-file" type="file" accept=".sb3" onchange="handleFileSelect(this)" class="w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-black file:bg-emerald-600 file:text-white hover:file:bg-emerald-500 cursor-pointer">
+                            <div id="file-info" class="text-[11px] text-emerald-300 mt-1 hidden"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 送出按鈕 -->
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
+                    <span id="submit-mode-tip" class="text-xs text-amber-300/90 font-bold">
+                        🧪 目前為展示模擬模式，資料將暫存於本機瀏覽器供測試預覽。
+                    </span>
+                    <button id="submit-btn" type="submit" class="w-full sm:w-auto bg-gradient-to-r from-amber-400 via-emerald-400 to-teal-400 hover:opacity-95 active:scale-95 text-slate-950 font-black px-8 py-3 rounded-xl shadow-xl transition-all cursor-pointer text-sm sm:text-base">
+                        🚀 送出冒險日誌
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 分頁 4：🪪 我的勇者護照 -->
+        <!-- ========================================================= -->
+        <section id="tab-3" class="tab-panel hidden animate-fade space-y-5">
+            <!-- 查詢列 -->
+            <div class="rpg-card rounded-2xl p-5 space-y-4 border-l-8 border-l-sky-400">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-xl font-black text-sky-300">🪪 我的勇者護照</h2>
+                        <p class="text-sm text-slate-300">輸入班級、座號與 4 碼勇者密語，查看核定段位、發證進度與老師評語！</p>
+                    </div>
+                    <button id="demo-passport-btn" onclick="loadDemoPassport()" class="bg-amber-400/20 hover:bg-amber-400/30 text-amber-300 border border-amber-400/50 text-xs font-black px-3.5 py-2 rounded-xl transition-all cursor-pointer shrink-0">
+                        ✨ 載入範例勇者（501班 05號 林小宇，密語 1234）
+                    </button>
+                </div>
+
+                <form onsubmit="handlePassportLookup(event)" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <select id="p-class" class="bg-[#061816] border border-emerald-700 rounded-xl px-3 py-2.5 text-sm font-bold text-white outline-none">
+                        <option value="501">501 班</option><option value="502">502 班</option><option value="503">503 班</option>
+                        <option value="504">504 班</option><option value="505">505 班</option><option value="506">506 班</option>
+                        <option value="507">507 班</option><option value="508">508 班</option><option value="509">509 班</option>
+                        <option value="510">510 班</option>
+                    </select>
+                    <input id="p-seat" type="number" min="1" max="35" required placeholder="座號" class="bg-[#061816] border border-emerald-700 rounded-xl px-3 py-2.5 text-sm font-bold text-white outline-none">
+                    <input id="p-pin" type="password" inputmode="numeric" maxlength="4" required placeholder="4 碼密語" class="bg-[#061816] border border-emerald-700 rounded-xl px-3 py-2.5 text-sm font-bold text-white outline-none">
+                    <button type="submit" class="bg-gradient-to-r from-sky-400 to-emerald-400 hover:opacity-90 text-slate-950 font-black rounded-xl py-2.5 px-4 text-sm shadow-lg cursor-pointer">
+                        🔓 開啟護照
+                    </button>
+                </form>
+            </div>
+
+            <!-- 護照結果顯示區 -->
+            <div id="passport-result" class="hidden space-y-5 animate-fade">
+                <!-- 個人資訊與發證狀態 -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                    <div class="lg:col-span-7 gold-border rounded-2xl p-5 space-y-4">
+                        <div class="flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <div id="pp-badge-icon" class="w-16 h-16 rounded-2xl bg-slate-900 border-2 border-amber-400 flex items-center justify-center text-4xl shadow-lg">🥇</div>
+                                <div>
+                                    <div class="text-xs font-bold text-emerald-300" id="pp-class-seat">501 班 05 號</div>
+                                    <h3 class="text-2xl font-black text-white" id="pp-name">林小宇</h3>
+                                    <div class="text-xs text-slate-400" id="pp-email">s112005@school.edu.tw</div>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-[11px] text-slate-400 font-bold">目前核定最高段位</div>
+                                <div id="pp-rank-label" class="text-lg sm:text-xl font-black text-amber-300">03｜金級：森林探險家</div>
+                            </div>
+                        </div>
+
+                        <!-- 領獎／發證狀態追蹤器 -->
+                        <div class="bg-[#061816] rounded-xl p-3.5 border border-emerald-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div class="space-y-1">
+                                <div class="text-xs font-black text-sky-300">🎖️ 領獎／發證狀態追蹤</div>
+                                <div id="pp-cert-status" class="text-sm font-black text-emerald-300">📧 金級電子證書已寄至學校信箱</div>
+                            </div>
+                            <a id="pp-cert-url-btn" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center justify-center gap-1.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs px-4 py-2 rounded-xl shadow transition-all shrink-0">
+                                <span>📄</span> 下載電子證書 PDF
+                            </a>
+                        </div>
+
+                        <!-- 8 階徽章進度條 -->
+                        <div class="space-y-2">
+                            <div class="text-xs font-black text-slate-300">🏅 八階認證徽章收集</div>
+                            <div id="pp-badges-row" class="grid grid-cols-4 sm:grid-cols-8 gap-1.5 text-center"></div>
+                        </div>
+                    </div>
+
+                    <!-- 老師評語專屬卡片 -->
+                    <div class="lg:col-span-5 rpg-card rounded-2xl p-5 flex flex-col justify-between space-y-3 border-t-4 border-t-amber-400">
+                        <div>
+                            <div class="text-sm font-black text-amber-300 flex items-center gap-2 mb-2">
+                                <span>👩‍🏫</span> 老師專屬評語
+                            </div>
+                            <p id="pp-comment" class="text-sm text-slate-200 leading-relaxed bg-[#061816] p-4 rounded-xl border border-emerald-900 min-h-[100px]">
+                                尚未有老師評語，請繼續加油！
+                            </p>
+                        </div>
+                        <div class="text-xs text-slate-400 text-right">核定結果將由老師審核後更新</div>
+                    </div>
+                </div>
+
+                <!-- 學習歷程時間軸 -->
+                <div class="rpg-card rounded-2xl p-5 space-y-4">
+                    <h3 class="text-lg font-black text-emerald-300 flex items-center gap-2">
+                        <span>⏳</span> 我的學習歷程時間軸
+                    </h3>
+                    <div id="pp-timeline" class="space-y-3"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 分頁 5：🏆 榮譽英雄榜 -->
+        <!-- ========================================================= -->
+        <section id="tab-4" class="tab-panel hidden animate-fade space-y-6">
+            <!-- 頂部統計儀表板 -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="rpg-card rounded-2xl p-5 text-center border-b-4 border-b-emerald-400">
+                    <div class="text-xs font-bold text-slate-400">總參與勇者人數</div>
+                    <div id="stat-heroes" class="text-3xl font-black text-emerald-300 mt-1">42</div>
+                </div>
+                <div class="rpg-card rounded-2xl p-5 text-center border-b-4 border-b-sky-400">
+                    <div class="text-xs font-bold text-slate-400">累計學習日誌筆數</div>
+                    <div id="stat-logs" class="text-3xl font-black text-sky-300 mt-1">168</div>
+                </div>
+                <div class="rpg-card rounded-2xl p-5 text-center border-b-4 border-b-amber-400">
+                    <div class="text-xs font-bold text-slate-400">王者級以上（公開頒獎）</div>
+                    <div id="stat-kings" class="text-3xl font-black text-amber-300 mt-1">5</div>
+                </div>
+            </div>
+
+            <!-- 殿堂 1：傳說級 -->
+            <div class="space-y-3">
+                <h2 class="text-xl font-black text-[#00f5d4] flex items-center gap-2">
+                    <span>🌟</span> 傳說級：森林傳說（全校公開頒獎）
+                </h2>
+                <div id="hof-legend" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+
+            <!-- 殿堂 2：王者級 -->
+            <div class="space-y-3">
+                <h2 class="text-xl font-black text-amber-300 flex items-center gap-2">
+                    <span>🏆</span> 王者級：勇者試煉（全校公開頒獎）
+                </h2>
+                <div id="hof-king" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="text-center py-5 text-xs text-emerald-200/50 border-t border-emerald-950">
+        國小五年級期末 Scratch 程式能力認證｜《神秘森林大冒險：勇者認證總部》
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- 老師連線設定彈窗 (Modal) -->
+    <!-- ========================================================= -->
+    <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-[#0b2022] border-2 border-amber-400/70 rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-black text-amber-300">⚙️ 老師連線設定（Google Apps Script）</h3>
+                <button onclick="closeSettingsModal()" class="text-slate-400 hover:text-white text-xl font-black cursor-pointer">✕</button>
+            </div>
+
+            <div class="space-y-3 text-sm">
+                <div>
+                    <label class="block text-xs font-black text-emerald-300 mb-1">GAS 網頁應用程式網址（留空則使用展示模擬模式）</label>
+                    <input id="cfg-gas-url" type="url" placeholder="https://script.google.com/macros/s/....../exec" class="w-full bg-[#061816] border border-emerald-700 rounded-xl px-3 py-2.5 text-xs text-white outline-none focus:border-amber-400">
+                </div>
+                <div>
+                    <label class="block text-xs font-black text-emerald-300 mb-1">公版起始專案 (.sb3) 下載連結</label>
+                    <input id="cfg-starter-url" type="url" placeholder="https://drive.google.com/uc?export=download&id=..." class="w-full bg-[#061816] border border-emerald-700 rounded-xl px-3 py-2.5 text-xs text-white outline-none focus:border-amber-400">
+                </div>
+            </div>
+
+            <div class="bg-[#061816] p-3 rounded-xl border border-emerald-900 text-xs text-slate-300 leading-relaxed">
+                💡 填入已部署的 GAS 網址並儲存後，冒險日誌、勇者護照與英雄榜將自動切換為即時連線 Google 試算表與雲端硬碟！
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="clearSettings()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold cursor-pointer">回復模擬模式</button>
+                <button onclick="saveSettings()" class="px-5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black cursor-pointer">💾 儲存設定</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================
+        // 老師正式上線設定區：部署 GAS 後可將 /exec 網址貼在雙引號內
+        // =========================================================
+        const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbySLIXtC3QOuakAM_EJujR-XAt0cxlnHcgrXlw205Au-gsDUozP-8AO1bn15u7fzqqq/exec";
+
+        // =========================================================
+        // 八大段位核心資料設定（已切換為 GitHub Pages 同資料夾相對路徑）
+        // =========================================================
+        const RANKS = [
+            {
+                id: 1, key: '01 銅級', code: '01', name: '銅級', title: '勇者出發', icon: '🥉',
+                file: './bronze_prep.html',
+                desc: '方向鍵移動、綠旗初始化起點、邊界防護', reward: 'Gmail 電子證書', color: 'border-amber-600/60',
+                checks: ['使用方向鍵或 WASD 流暢控制上下左右移動', '按下綠旗後，勇者正確回到起點並面向正確方向', '加上邊界判斷，勇者不會走出畫面外或消失']
+            },
+            {
+                id: 2, key: '02 銀級', code: '02', name: '銀級', title: '寶物獵人', icon: '🥈',
+                file: './silver_prep.html',
+                desc: '碰撞偵測、分數變數歸零與加分、防重複計分', reward: 'Gmail 電子證書', color: 'border-sky-400/60',
+                checks: ['綠旗點擊時「分數」變數正確歸零且寶物顯示', '勇者碰到寶物時，寶物隱藏且分數加 1', '已使用「停止這個程式」或「等待直到」防止重複計分']
+            },
+            {
+                id: 3, key: '03 金級', code: '03', name: '金級', title: '森林探險家', icon: '🥇',
+                file: './gold_prep.html',
+                desc: '障礙物退回／扣分、集滿解鎖出口、勝利條件', reward: 'Gmail 電子證書', color: 'border-yellow-400/70',
+                checks: ['設有障礙物，勇者碰到時會退回原位或扣分', '出口開局先隱藏，收集滿指定數量寶物後才解鎖出現', '勇者碰到解鎖的出口後，正確顯示勝利訊息並結束']
+            },
+            {
+                id: 4, key: '04 鉑金級', code: '04', name: '鉑金級', title: '森林守護者', icon: '💎',
+                file: './platinum_prep.html',
+                desc: '生命值變數、受傷無敵冷卻、開始／勝敗狀態', reward: '紙本署名證書', color: 'border-indigo-400/70',
+                checks: ['設計生命值變數，碰到怪物扣 1 且有短暫無敵或彈開', '生命值小於 1 時切換失敗畫面並停止遊戲', '具備「開始畫面 → 遊戲中 → 勝利／失敗」完整切換']
+            },
+            {
+                id: 5, key: '05 鑽石級', code: '05', name: '鑽石級', title: '機關破解者', icon: '💠',
+                file: './diamond_prep.html',
+                desc: '迴圈分身生成、百變寶物複合計分、分身清理', reward: '紙本署名證書', color: 'border-cyan-400/70',
+                checks: ['本尊先隱藏，使用迴圈與「建立分身」自動生成寶物或機關', '至少兩種不同寶物，依據條件給予不同分數', '吃到後使用「刪除這個分身」，按綠旗可正常重置']
+            },
+            {
+                id: 6, key: '06 大師級', code: '06', name: '大師級', title: '森林指揮官', icon: '👑',
+                file: './master_prep.html',
+                desc: '廣播訊息多角色協同、怪物巡邏與距離追蹤', reward: '紙本署名證書', color: 'border-purple-400/70',
+                checks: ['使用「廣播訊息」協調勇者、怪物與介面同步運作', '至少設計一隻會自主巡邏移動的怪物', '怪物能依距離條件追蹤勇者，且左右翻轉不倒立']
+            },
+            {
+                id: 7, key: '07 王者級', code: '07', name: '王者級', title: '勇者試煉', icon: '🏆',
+                file: './king_prep.html',
+                desc: '多關卡無縫切換、動態難度提升、自訂積木', reward: '公開頒獎＋英雄榜', color: 'border-rose-500/70',
+                checks: ['設計至少兩個關卡，並隨關卡提升怪物速度或數量', '使用桃紅色「自訂積木」整理重複程式', '換關時分數與生命值正確保留，舊分身清除且勇者回起點']
+            },
+            {
+                id: 8, key: '08 傳說級', code: '08', name: '傳說級', title: '森林傳說', icon: '🌟',
+                file: './legend_prep.html',
+                desc: '清單管理系統、主動特殊技能冷卻、口頭發表', reward: '公開頒獎＋英雄榜', color: 'border-[#00f5d4]/80',
+                checks: ['運用「清單（List）」管理背包、座標或排行榜並於綠旗清空', '實作主動特殊技能（加速／無敵／瞬移）且含雙線程冷卻', '已準備好「目標→原理→防 Bug」三步驟向老師口頭解說']
+            }
+        ];
+
+        // 預設展示範例資料 (Demo Mode，格式對齊 GAS 回傳)
+        const DEMO_PASSPORT = {
+            student: {
+                className: '501', seatNo: '05', name: '林小宇', email: 's112005@school.edu.tw',
+                approvedLevel: '03 金級', rewardType: 'Gmail電子證書',
+                certStatus: '📧 已寄送電子證書 (12/10)', certUrl: '',
+                teacherComment: '小宇的障礙物彈回與集滿 3 顆寶石解鎖出口寫得非常流暢！接下來可以挑戰鉑金級的生命值與無敵閃爍喔！'
+            },
+            logs: [
+                { time: '2026-12-10 14:25:00', type: '進度與作品繳交', level: '03 金級', reflection: '原本出口忘記先隱藏會偷跑過關，加上「隱藏」跟「等待直到 分數 = 3」後就修好了！', project: '501_05_林小宇_03金級.sb3' },
+                { time: '2026-12-08 10:15:00', type: '特訓打卡', level: '02 銀級', reflection: '完成銀級特訓營！發現寶物隱藏後要加「停止這個程式」，分數才不會暴衝。', project: '' }
+            ]
+        };
+
+        const DEMO_HOF = {
+            stats: { heroes: 48, logs: 185, kings: 5 },
+            winners: [
+                { className: '503', name: '陳○恩', level: '08 傳說級', title: '森林傳說' },
+                { className: '501', name: '張○軒', level: '08 傳說級', title: '森林傳說' },
+                { className: '502', name: '黃○晴', level: '07 王者級', title: '勇者試煉' },
+                { className: '505', name: '李○豪', level: '07 王者級', title: '勇者試煉' },
+                { className: '504', name: '吳○潔', level: '07 王者級', title: '勇者試煉' }
+            ]
+        };
+
+        // 檔案暫存變數
+        let selectedFileBase64 = '';
+        let selectedFileName = '';
+
+        // =========================================================
+        // 輔助工具：Toast 訊息與設定管理
+        // =========================================================
+        function showToast(msg, type = 'success') {
+            const el = document.getElementById('global-toast');
+            const styles = {
+                success: 'bg-emerald-900/95 border-emerald-400 text-emerald-100',
+                error: 'bg-rose-900/95 border-rose-400 text-rose-100',
+                info: 'bg-slate-900/95 border-amber-400 text-amber-200'
+            };
+            el.className = `fixed bottom-5 right-5 z-50 max-w-sm px-5 py-3.5 rounded-2xl shadow-2xl border-2 font-bold text-sm transition-all ${styles[type] || styles.info}`;
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            setTimeout(() => el.classList.add('hidden'), 3200);
+        }
+
+        function getGasUrl() { return localStorage.getItem('forest_cert_gas_url') || DEFAULT_GAS_URL; }
+        function getStarterUrl() { return localStorage.getItem('hq_starter_url') || ''; }
+
+        function updateConnectionUI() {
+            const gasUrl = getGasUrl();
+            const badge = document.getElementById('conn-badge');
+            const tip = document.getElementById('submit-mode-tip');
+            const demoBtn = document.getElementById('demo-passport-btn');
+
+            if (gasUrl) {
+                badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-900 text-emerald-300 border border-emerald-400/50';
+                badge.textContent = '🟢 雲端連線模式';
+                tip.textContent = '☁️ 已連線 Google 試算表，送出後將即時儲存至老師的雲端資料庫！';
+                demoBtn.classList.add('hidden');
+            } else {
+                badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-amber-300 border border-amber-400/40';
+                badge.textContent = '🧪 展示模擬模式';
+                tip.textContent = '🧪 目前為展示模擬模式，資料將暫存於本機瀏覽器供測試預覽。';
+                demoBtn.classList.remove('hidden');
+            }
+        }
+
+        function openSettingsModal() {
+            document.getElementById('cfg-gas-url').value = getGasUrl();
+            document.getElementById('cfg-starter-url').value = getStarterUrl();
+            document.getElementById('settings-modal').classList.remove('hidden');
+        }
+        function closeSettingsModal() {
+            document.getElementById('settings-modal').classList.add('hidden');
+        }
+        function saveSettings() {
+            const gas = document.getElementById('cfg-gas-url').value.trim();
+            const starter = document.getElementById('cfg-starter-url').value.trim();
+            localStorage.setItem('forest_cert_gas_url', gas);
+            localStorage.setItem('hq_starter_url', starter);
+            updateConnectionUI();
+            closeSettingsModal();
+            showToast(gas ? '✅ 已儲存 GAS 連線設定！正在同步雲端資料...' : '✅ 設定已更新（展示模擬模式）', 'success');
+            if (gas) fetchPublicDataFromGAS();
+        }
+        function clearSettings() {
+            localStorage.removeItem('forest_cert_gas_url');
+            document.getElementById('cfg-gas-url').value = '';
+            updateConnectionUI();
+            closeSettingsModal();
+            renderHallOfFame(DEMO_HOF);
+            showToast('🧪 已切換回展示模擬模式', 'info');
+        }
+
+        function handleStarterDownload(e) {
+            const url = getStarterUrl();
+            if (!url) {
+                e.preventDefault();
+                showToast('💡 老師尚未在右上角「⚙️ 老師連線設定」填入公版 .sb3 下載連結喔！', 'info');
+            } else {
+                document.getElementById('starter-download-btn').href = url;
+            }
+        }
+
+        // =========================================================
+        // 分頁切換
+        // =========================================================
+        function switchTab(index) {
+            document.querySelectorAll('.tab-panel').forEach((el, i) => el.classList.toggle('hidden', i !== index));
+            document.querySelectorAll('.nav-btn').forEach((btn, i) => {
+                if (i === index) {
+                    btn.className = 'nav-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-2 px-1 sm:px-3 rounded-xl font-bold text-[11px] sm:text-sm transition-all bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 shadow-md cursor-pointer';
+                } else {
+                    btn.className = 'nav-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-2 px-1 sm:px-3 rounded-xl font-bold text-[11px] sm:text-sm transition-all bg-slate-900/60 text-emerald-100 hover:bg-emerald-900/50 cursor-pointer';
+                }
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // =========================================================
+        // 分頁 1 & 2 渲染：八大段位導覽與特訓營傳送門
+        // =========================================================
+        function getPrepDoneList() {
+            try { return JSON.parse(localStorage.getItem('hq_prep_done') || '[]'); } catch { return []; }
+        }
+
+        async function togglePrepDone(rankId) {
+            let list = getPrepDoneList();
+            const adding = !list.includes(rankId);
+            if (adding) list.push(rankId);
+            else list = list.filter(id => id !== rankId);
+            localStorage.setItem('hq_prep_done', JSON.stringify(list));
+            renderPortals();
+
+            // 若已連線 GAS 且學生曾填寫過基本資料，同步送出特訓打卡
+            const gasUrl = getGasUrl();
+            const profile = getSavedStudentProfile();
+            if (adding && gasUrl && profile && profile.studentName) {
+                const rankObj = RANKS.find(r => r.id === rankId);
+                try {
+                    await fetch(gasUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({
+                            action: 'checkin',
+                            className: profile.className,
+                            seatNo: profile.seatNo,
+                            studentName: profile.studentName,
+                            email: profile.email,
+                            passcode: profile.passcode,
+                            level: rankObj.key,
+                            checklist: [],
+                            reflection: `完成【${rankObj.key}：${rankObj.title}】賽前特訓營練習並打卡！`
+                        })
+                    });
+                    showToast(`☁️ 已完成【${rankObj.name}】特訓並同步打卡至雲端！`, 'success');
+                    return;
+                } catch (e) {}
+            }
+            showToast(adding ? '✅ 已標記該等級特訓完成！' : '已取消特訓完成標記', 'success');
+        }
+
+        function renderHomeRanks() {
+            const grid = document.getElementById('home-rank-grid');
+            grid.innerHTML = RANKS.map(r => `
+                <div class="bg-[#061816] border ${r.color} rounded-xl p-3.5 hover:bg-emerald-950/40 transition-all">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-xl">${r.icon}</span>
+                        <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">${r.reward}</span>
+                    </div>
+                    <div class="font-black text-sm text-white">${r.code}｜${r.name}：${r.title}</div>
+                    <p class="text-xs text-slate-400 mt-1">${r.desc}</p>
+                </div>
+            `).join('');
+        }
+
+        function renderPortals() {
+            const doneList = getPrepDoneList();
+            const pct = Math.round((doneList.length / 8) * 100);
+            document.getElementById('prep-progress-text').textContent = `${doneList.length} / 8 完成`;
+            document.getElementById('prep-progress-bar').style.width = `${pct}%`;
+
+            const grid = document.getElementById('portal-grid');
+            grid.innerHTML = RANKS.map(r => {
+                const isDone = doneList.includes(r.id);
+                return `
+                    <div class="rpg-card rounded-2xl p-4 flex flex-col justify-between space-y-3 border-2 ${isDone ? 'border-emerald-400' : r.color}">
+                        <div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-3xl">${r.icon}</span>
+                                <span class="text-[11px] font-black px-2 py-0.5 rounded-full ${isDone ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-400'}">
+                                    ${isDone ? '✅ 已完成特訓' : '待挑戰'}
+                                </span>
+                            </div>
+                            <h3 class="text-base font-black text-white mt-2">${r.code}｜${r.name}：${r.title}</h3>
+                            <p class="text-xs text-slate-300 mt-1 leading-relaxed">${r.desc}</p>
+                        </div>
+                        <div class="space-y-2 pt-2">
+                            <a href="${r.file}" target="_blank" rel="noopener noreferrer" class="w-full flex items-center justify-center gap-1.5 bg-gradient-to-r from-emerald-500 to-teal-500 hover:opacity-90 text-slate-950 font-black py-2 rounded-xl text-xs shadow transition-all">
+                                <span>🚀</span> 進入特訓營
+                            </a>
+                            <button onclick="togglePrepDone(${r.id})" class="w-full py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${isDone ? 'bg-emerald-950/80 border-emerald-500 text-emerald-300' : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-amber-400'}">
+                                ${isDone ? '🔄 取消打卡標記' : '✅ 我已完成特訓（打卡）'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =========================================================
+        // 學生基本資料本機記憶（方便下次免重填）
+        // =========================================================
+        function getSavedStudentProfile() {
+            try { return JSON.parse(localStorage.getItem('forest_cert_student_profile') || 'null'); } catch { return null; }
+        }
+        function saveStudentProfile(p) {
+            localStorage.setItem('forest_cert_student_profile', JSON.stringify(p));
+        }
+
+        // =========================================================
+        // 分頁 3：冒險日誌（動態檢核、檔案轉 Base64 與對齊 GAS POST API）
+        // =========================================================
+        function initLogForm() {
+            const sel = document.getElementById('f-rank');
+            sel.innerHTML = RANKS.map(r => `<option value="${r.key}">${r.icon} ${r.key}：${r.title}</option>`).join('');
+            renderDynamicChecklist(sel.value);
+
+            // 自動帶入上次儲存的學生基本資料
+            const saved = getSavedStudentProfile();
+            if (saved) {
+                if (saved.className) document.getElementById('f-class').value = saved.className;
+                if (saved.seatNo) document.getElementById('f-seat').value = saved.seatNo;
+                if (saved.studentName) document.getElementById('f-name').value = saved.studentName;
+                if (saved.email) document.getElementById('f-email').value = saved.email;
+                if (saved.passcode) document.getElementById('f-pin').value = saved.passcode;
+            }
+        }
+
+        function renderDynamicChecklist(rankKey) {
+            const rank = RANKS.find(r => r.key === rankKey) || RANKS[0];
+            const box = document.getElementById('dynamic-checklist');
+            box.innerHTML = rank.checks.map((txt, idx) => `
+                <label class="flex items-start gap-2.5 p-2 rounded-xl hover:bg-emerald-950/50 cursor-pointer">
+                    <input type="checkbox" class="chk-item mt-1 w-4 h-4 accent-amber-400 rounded cursor-pointer" value="${txt}">
+                    <span class="text-xs sm:text-sm text-slate-200">${idx + 1}. ${txt}</span>
+                </label>
+            `).join('');
+        }
+
+        function handleFileSelect(input) {
+            const info = document.getElementById('file-info');
+            selectedFileBase64 = '';
+            selectedFileName = '';
+            if (!input.files || !input.files[0]) {
+                info.classList.add('hidden');
+                return;
+            }
+            const file = input.files[0];
+            if (file.size > 10 * 1024 * 1024) {
+                showToast('❌ 檔案超過 10MB 上限，請壓縮圖片或改貼 Scratch 網址！', 'error');
+                input.value = '';
+                info.classList.add('hidden');
+                return;
+            }
+            selectedFileName = file.name;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                selectedFileBase64 = e.target.result.split(',')[1] || '';
+                info.textContent = `✅ 已準備上傳：${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+                info.classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function handleLogSubmit(e) {
+            e.preventDefault();
+            const btn = document.getElementById('submit-btn');
+            const checkedItems = Array.from(document.querySelectorAll('.chk-item'))
+                .filter(c => c.checked)
+                .map(c => c.value);
+
+            const logTypeVal = document.getElementById('f-logtype').value;
+            const profile = {
+                className: document.getElementById('f-class').value,
+                seatNo: document.getElementById('f-seat').value.trim().padStart(2, '0'),
+                studentName: document.getElementById('f-name').value.trim(),
+                email: document.getElementById('f-email').value.trim(),
+                passcode: document.getElementById('f-pin').value.trim()
+            };
+            saveStudentProfile(profile);
+
+            // 100% 對齊 Code.gs doPost JSON 格式
+            const payload = {
+                action: logTypeVal === '特訓心得打卡' ? 'checkin' : 'submit',
+                className: profile.className,
+                seatNo: profile.seatNo,
+                studentName: profile.studentName,
+                email: profile.email,
+                passcode: profile.passcode,
+                level: document.getElementById('f-rank').value,
+                checklist: checkedItems,
+                reflection: document.getElementById('f-reflection').value.trim(),
+                projectUrl: document.getElementById('f-url').value.trim(),
+                fileBase64: selectedFileBase64,
+                fileName: selectedFileName
+            };
+
+            const gasUrl = getGasUrl();
+            if (!gasUrl) {
+                // Demo Mode：存入 localStorage
+                const key = `hq_demo_student_${payload.className}_${payload.seatNo}`;
+                let record = null;
+                try { record = JSON.parse(localStorage.getItem(key)); } catch {}
+                if (!record) {
+                    record = {
+                        passcode: payload.passcode,
+                        student: {
+                            className: payload.className, seatNo: payload.seatNo, name: payload.studentName,
+                            email: payload.email, approvedLevel: '尚未核定', rewardType: '',
+                            certStatus: '⏳ 老師審核中（模擬模式）', certUrl: '',
+                            teacherComment: '已收到你的冒險日誌！老師審核後會更新你的段位與評語喔！'
+                        },
+                        logs: []
+                    };
+                }
+                const nowStr = new Date().toLocaleString('zh-TW', { hour12: false });
+                record.logs.unshift({
+                    time: nowStr, type: logTypeVal, level: payload.level,
+                    reflection: payload.reflection, project: payload.fileName || payload.projectUrl
+                });
+                localStorage.setItem(key, JSON.stringify(record));
+                showToast('🎉 已於模擬模式記錄！可前往「我的勇者護照」查看！', 'success');
+                document.getElementById('f-reflection').value = '';
+                document.getElementById('f-url').value = '';
+                document.getElementById('f-file').value = '';
+                document.getElementById('file-info').classList.add('hidden');
+                selectedFileBase64 = ''; selectedFileName = '';
+                return;
+            }
+
+            // 正式連線 GAS 模式 (text/plain 避免 CORS preflight)
+            btn.disabled = true;
+            btn.textContent = '⏳ 正在傳送至 Google 雲端...';
+            try {
+                const res = await fetch(gasUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (data.ok) {
+                    showToast('🎉 冒險日誌已成功寫入 Google 試算表！', 'success');
+                    document.getElementById('f-reflection').value = '';
+                    document.getElementById('f-url').value = '';
+                    document.getElementById('f-file').value = '';
+                    document.getElementById('file-info').classList.add('hidden');
+                    selectedFileBase64 = ''; selectedFileName = '';
+                } else {
+                    showToast(`❌ 傳送失敗：${data.message || '請檢查欄位'}`, 'error');
+                }
+            } catch (err) {
+                showToast('❌ 連線 GAS 發生錯誤，請老師確認部署權限是否為「所有人」！', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '🚀 送出冒險日誌';
+            }
+        }
+
+        // =========================================================
+        // 分頁 4：我的勇者護照查詢（對齊 GAS ?action=getPassport）
+        // =========================================================
+        function loadDemoPassport() {
+            document.getElementById('p-class').value = '501';
+            document.getElementById('p-seat').value = '5';
+            document.getElementById('p-pin').value = '1234';
+            renderPassportUI(DEMO_PASSPORT.student, DEMO_PASSPORT.logs);
+            showToast('✨ 已載入範例勇者「林小宇」的護照！', 'success');
+        }
+
+        async function handlePassportLookup(e) {
+            e.preventDefault();
+            const cls = document.getElementById('p-class').value;
+            const seat = document.getElementById('p-seat').value.trim().padStart(2, '0');
+            const passcode = document.getElementById('p-pin').value.trim();
+            const gasUrl = getGasUrl();
+
+            if (!gasUrl) {
+                if (cls === '501' && seat === '05' && passcode === '1234') {
+                    renderPassportUI(DEMO_PASSPORT.student, DEMO_PASSPORT.logs);
+                    return;
+                }
+                const key = `hq_demo_student_${cls}_${seat}`;
+                let record = null;
+                try { record = JSON.parse(localStorage.getItem(key)); } catch {}
+                if (record && record.passcode === passcode) {
+                    renderPassportUI(record.student, record.logs);
+                } else {
+                    showToast('❌ 查無紀錄或密語錯誤！（模擬模式可點上方「載入範例勇者」）', 'error');
+                }
+                return;
+            }
+
+            try {
+                const url = `${gasUrl}?action=getPassport&className=${encodeURIComponent(cls)}&seatNo=${encodeURIComponent(seat)}&passcode=${encodeURIComponent(passcode)}`;
+                const res = await fetch(url);
+                const data = await res.json();
+                if (data.ok && data.student) {
+                    renderPassportUI(data.student, data.logs || []);
+                } else {
+                    showToast(`❌ ${data.message || '查無此勇者紀錄或密語錯誤'}`, 'error');
+                }
+            } catch (err) {
+                showToast('❌ 無法連線至 Google 試算表查詢護照', 'error');
+            }
+        }
+
+        function renderPassportUI(student, logs) {
+            const rankObj = RANKS.find(r => r.key === student.approvedLevel);
+            const approvedId = rankObj ? rankObj.id : 0;
+
+            document.getElementById('pp-badge-icon').textContent = rankObj ? rankObj.icon : '🛡️';
+            document.getElementById('pp-class-seat').textContent = `${student.className} 班 ${String(student.seatNo).padStart(2, '0')} 號`;
+            document.getElementById('pp-name').textContent = student.name;
+            document.getElementById('pp-email').textContent = student.email || '未填寫信箱';
+            document.getElementById('pp-rank-label').textContent = rankObj ? `${rankObj.key}｜${rankObj.title}` : (student.approvedLevel || '尚未核定');
+
+            const rewardPrefix = student.rewardType ? `【${student.rewardType}】` : '';
+            document.getElementById('pp-cert-status').textContent = `${rewardPrefix}${student.certStatus || '⏳ 老師審核中'}`;
+
+            const pdfBtn = document.getElementById('pp-cert-url-btn');
+            if (student.certUrl && student.certUrl.startsWith('http')) {
+                pdfBtn.href = student.certUrl;
+                pdfBtn.classList.remove('hidden');
+            } else {
+                pdfBtn.classList.add('hidden');
+            }
+
+            document.getElementById('pp-comment').textContent = student.teacherComment || '老師尚未填寫評語，繼續加油喔！';
+
+            // 8 階徽章收集列
+            const row = document.getElementById('pp-badges-row');
+            row.innerHTML = RANKS.map(r => {
+                const unlocked = r.id <= approvedId;
+                return `
+                    <div class="p-2 rounded-xl border ${unlocked ? 'bg-amber-400/20 border-amber-400 text-white' : 'bg-slate-900/60 border-slate-800 text-slate-600 grayscale opacity-50'}">
+                        <div class="text-xl">${r.icon}</div>
+                        <div class="text-[10px] font-black mt-0.5">${r.name}</div>
+                    </div>
+                `;
+            }).join('');
+
+            // 學習歷程時間軸
+            const tl = document.getElementById('pp-timeline');
+            if (!logs || logs.length === 0) {
+                tl.innerHTML = '<div class="text-sm text-slate-400 text-center py-4">目前還沒有冒險日誌紀錄喔！</div>';
+            } else {
+                tl.innerHTML = logs.map(l => {
+                    const isUrl = l.project && String(l.project).startsWith('http');
+                    return `
+                    <div class="bg-[#061816] border border-emerald-900 rounded-xl p-4 space-y-1.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <span class="font-black text-amber-300">${l.type || '學習紀錄'}｜${l.level || ''}</span>
+                            <span class="text-slate-400">${l.time || ''}</span>
+                        </div>
+                        <p class="text-sm text-slate-200 leading-relaxed">${l.reflection || '（無文字心得）'}</p>
+                        ${l.project ? `<div class="pt-1 text-xs">${isUrl ? `<a href="${l.project}" target="_blank" rel="noopener noreferrer" class="text-sky-300 hover:underline font-bold">🔗 查看作品連結</a>` : `<span class="text-emerald-300 font-bold">📦 作品檔案：${l.project}</span>`}</div>` : ''}
+                    </div>
+                `;
+                }).join('');
+            }
+
+            document.getElementById('passport-result').classList.remove('hidden');
+        }
+
+        // =========================================================
+        // 分頁 5：榮譽英雄榜與公開資料同步（對齊 GAS getConfig & getHallOfFame）
+        // =========================================================
+        function renderHallOfFame(data) {
+            const winners = data.winners || [];
+            const legends = winners.filter(w => w.level === '08 傳說級');
+            const kings = winners.filter(w => w.level === '07 王者級');
+
+            document.getElementById('stat-heroes').textContent = data.stats?.heroes ?? '-';
+            document.getElementById('stat-logs').textContent = data.stats?.logs ?? '-';
+            document.getElementById('stat-kings').textContent = winners.length;
+
+            const legendBox = document.getElementById('hof-legend');
+            legendBox.innerHTML = legends.length === 0
+                ? '<div class="text-sm text-slate-400">尚待第一位森林傳說勇者誕生！</div>'
+                : legends.map(s => `
+                    <div class="legend-card-border rounded-2xl p-5 space-y-2 shadow-xl">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-black bg-[#00f5d4] text-slate-950 px-2.5 py-0.5 rounded-full">${s.className} 班</span>
+                            <span class="text-2xl">🌟</span>
+                        </div>
+                        <div class="text-xl font-black text-white">${s.name}</div>
+                        <p class="text-xs text-purple-200 font-bold">${s.level}｜${s.title}</p>
+                    </div>
+                `).join('');
+
+            const kingBox = document.getElementById('hof-king');
+            kingBox.innerHTML = kings.length === 0
+                ? '<div class="text-sm text-slate-400">尚待王者級勇者登上殿堂！</div>'
+                : kings.map(s => `
+                    <div class="gold-border rounded-2xl p-4 space-y-2 shadow-lg">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-black bg-amber-400 text-slate-950 px-2.5 py-0.5 rounded-full">${s.className} 班</span>
+                            <span class="text-xl">🏆</span>
+                        </div>
+                        <div class="text-lg font-black text-white">${s.name}</div>
+                        <p class="text-xs text-slate-300 font-bold">${s.level}｜${s.title}</p>
+                    </div>
+                `).join('');
+        }
+
+        async function fetchPublicDataFromGAS() {
+            const gasUrl = getGasUrl();
+            if (!gasUrl) return;
+            try {
+                // 1. 取得公告與設定
+                const cfgRes = await fetch(`${gasUrl}?action=getConfig`);
+                const cfgData = await cfgRes.json();
+                if (cfgData.ok && cfgData.config) {
+                    const c = cfgData.config;
+                    if (c['學校名稱']) document.getElementById('hq-school-badge').textContent = `🌲 ${c['學校名稱']}・八階累積闖關認證`;
+                    if (c['認證截止日期']) document.getElementById('hq-deadline-badge').textContent = `截止日：${c['認證截止日期']}`;
+                    if (c['最新公告']) document.getElementById('hq-announcement').textContent = c['最新公告'];
+                    if (c['公版專案載點'] && c['公版專案載點'].startsWith('http')) {
+                        localStorage.setItem('hq_starter_url', c['公版專案載點']);
+                    }
+                }
+                // 2. 取得榮譽英雄榜
+                const hofRes = await fetch(`${gasUrl}?action=getHallOfFame`);
+                const hofData = await hofRes.json();
+                if (hofData.ok && Array.isArray(hofData.winners)) {
+                    renderHallOfFame({ winners: hofData.winners });
+                }
+            } catch (err) {
+                console.warn('同步 GAS 公開資料失敗，維持預設展示資料');
+            }
+        }
+
+        // =========================================================
+        // 頁面初始化
+        // =========================================================
+        window.onload = function () {
+            renderHomeRanks();
+            renderPortals();
+            initLogForm();
+            updateConnectionUI();
+            renderHallOfFame(DEMO_HOF);
+            if (getGasUrl()) fetchPublicDataFromGAS();
+        };
+    </script>
+</body>
+</html>
