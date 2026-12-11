@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💠 05｜鑽石級：機關破解者 賽前特訓營</title>
+    <!-- 載入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 載入 Google Fonts: Noto Sans TC 與 Zen Maru Gothic -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif;
+            background-color: #070b19;
+            background-image:
+                radial-gradient(circle at 12% 18%, rgba(34, 211, 238, 0.16), transparent 38%),
+                radial-gradient(circle at 88% 12%, rgba(168, 85, 247, 0.20), transparent 40%),
+                radial-gradient(circle at 50% 90%, rgba(59, 130, 246, 0.14), transparent 45%),
+                radial-gradient(#1e293b 1.2px, transparent 1.2px);
+            background-size: 100% 100%, 100% 100%, 100% 100%, 26px 26px;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* Scratch 3.0 台灣官方積木配色 */
+        .scratch-event     { background-color: #FFBF00; border-color: #CC9900; color: #ffffff; }
+        .scratch-control   { background-color: #FFAB19; border-color: #CF8B17; color: #ffffff; }
+        .scratch-motion    { background-color: #4C97FF; border-color: #3373CC; color: #ffffff; }
+        .scratch-looks     { background-color: #9966FF; border-color: #774DCB; color: #ffffff; }
+        .scratch-sensing   { background-color: #5CB1D6; border-color: #2E8EB8; color: #ffffff; }
+        .scratch-operator  { background-color: #59C059; border-color: #389438; color: #ffffff; }
+        .scratch-variable  { background-color: #FF8C1A; border-color: #DB6E00; color: #ffffff; }
+
+        /* Scratch 積木擬真造型 */
+        .block-hat {
+            border-radius: 22px 22px 6px 6px;
+            border-bottom-width: 4px;
+            position: relative;
+        }
+        .block-stack {
+            border-radius: 6px;
+            border-bottom-width: 4px;
+            position: relative;
+        }
+        .block-stack::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: 16px;
+            width: 18px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.28);
+            border-radius: 0 0 4px 4px;
+        }
+        .block-cap {
+            border-radius: 6px 6px 14px 14px;
+            border-bottom-width: 4px;
+            position: relative;
+        }
+        .block-c-outer {
+            border-radius: 8px;
+            border-left-width: 14px;
+            border-top-width: 4px;
+            border-bottom-width: 12px;
+            position: relative;
+        }
+        .block-input {
+            background-color: #ffffff;
+            color: #0f172a;
+            border-radius: 9999px;
+            padding: 1px 9px;
+            font-weight: 800;
+            display: inline-block;
+            border: 2px solid rgba(0, 0, 0, 0.14);
+        }
+        .block-dropdown {
+            background-color: rgba(0, 0, 0, 0.18);
+            color: #ffffff;
+            border-radius: 6px;
+            padding: 1px 8px;
+            font-weight: 700;
+            display: inline-block;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+        }
+        .block-reporter {
+            border-radius: 9999px;
+            padding: 1px 10px;
+            font-weight: 800;
+            display: inline-block;
+            border: 1px solid rgba(0, 0, 0, 0.14);
+        }
+        .block-boolean {
+            clip-path: polygon(10px 0%, calc(100% - 10px) 0%, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0% 50%);
+            padding: 2px 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* 積木發光高亮動畫 */
+        .block-glow {
+            box-shadow: 0 0 0 4px #cffafe, 0 0 24px 6px #22d3ee !important;
+            transform: scale(1.03);
+            z-index: 20;
+        }
+        .block-glow-purple {
+            box-shadow: 0 0 0 4px #f3e8ff, 0 0 24px 6px #c084fc !important;
+            transform: scale(1.03);
+            z-index: 20;
+        }
+        .block-glow-rose {
+            box-shadow: 0 0 0 4px #ffe4e6, 0 0 24px 6px #fb7185 !important;
+            transform: scale(1.03);
+            z-index: 20;
+        }
+
+        /* Scratch 4:3 舞台容器 */
+        .stage-wrapper {
+            aspect-ratio: 4 / 3;
+            position: relative;
+            overflow: hidden;
+            touch-action: none;
+        }
+
+        /* Scratch 舞台變數顯示器 */
+        .scratch-monitor {
+            background-color: #f1f5f9;
+            border: 2px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 3px 6px 3px 10px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+        .scratch-monitor-val {
+            background-color: #FF8C1A;
+            color: #ffffff;
+            font-weight: 900;
+            padding: 1px 10px;
+            border-radius: 5px;
+            min-width: 36px;
+            text-align: center;
+        }
+
+        /* 虛擬按鍵按壓效果 */
+        .dpad-btn:active, .dpad-btn.pressed {
+            transform: scale(0.92);
+            background-color: #0891b2;
+            color: white;
+            border-color: #67e8f9;
+        }
+
+        /* 飄浮得分文字 */
+        @keyframes float-up {
+            0% { transform: translate(-50%, 0) scale(0.8); opacity: 1; }
+            100% { transform: translate(-50%, -44px) scale(1.3); opacity: 0; }
+        }
+        .pop-text {
+            position: absolute;
+            font-weight: 900;
+            pointer-events: none;
+            animation: float-up 0.75s ease-out forwards;
+            z-index: 35;
+            text-shadow: 0 2px 6px rgba(0,0,0,0.85);
+        }
+
+        /* 畫面震動 (踩到陷阱) */
+        @keyframes stage-shake {
+            0%, 100% { transform: translate(0, 0); }
+            20% { transform: translate(-7px, 4px); }
+            40% { transform: translate(7px, -4px); }
+            60% { transform: translate(-5px, -3px); }
+            80% { transform: translate(5px, 3px); }
+        }
+        .shake-stage {
+            animation: stage-shake 0.35s ease-in-out;
+        }
+
+        /* 寶石微浮動動畫 */
+        @keyframes gem-float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-4px); }
+        }
+        .gem-bob {
+            animation: gem-float 1.8s ease-in-out infinite;
+        }
+
+        /* 慶祝彩帶動畫 */
+        @keyframes confetti-fall {
+            0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(330px) rotate(720deg); opacity: 0; }
+        }
+        .confetti-piece {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            animation: confetti-fall 2.4s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col">
+
+    <!-- 頂部冒險標題列 (鑽石級專屬：星鑽靛藍 + 璀璨水藍 + 紫水晶) -->
+    <header class="bg-gradient-to-r from-slate-950 via-indigo-950 to-purple-950 text-white shadow-2xl border-b-4 border-cyan-400/80">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col lg:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-cyan-200 via-sky-400 to-purple-500 text-slate-950 flex items-center justify-center text-2xl shadow-[0_0_20px_rgba(34,211,238,0.6)] border-2 border-cyan-100 font-black shrink-0">
+                    💠
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="bg-gradient-to-r from-cyan-300 to-purple-300 text-slate-950 text-xs font-black px-2.5 py-0.5 rounded-full tracking-wide">05｜鑽石級先備知識</span>
+                        <span class="text-cyan-200 text-xs font-bold">🎯 通關目標：迴圈分身生成 ＋ 百變寶物計分 ＋ 刪除與重置</span>
+                    </div>
+                    <h1 class="text-lg sm:text-2xl font-black tracking-tight mt-0.5">💠 05｜鑽石級：機關破解者 賽前特訓營</h1>
+                </div>
+            </div>
+
+            <!-- 4 個任務完成打勾進度條 -->
+            <div class="flex flex-wrap items-center justify-center gap-1.5 bg-slate-900/80 px-3 py-2 rounded-xl border border-cyan-400/40 shrink-0">
+                <span id="progress-ratio" class="text-xs font-black text-cyan-300 mr-1">0/4</span>
+                <span id="badge-step-0" class="px-2.5 py-1 rounded-lg text-xs font-black bg-indigo-950 text-slate-300 border border-slate-600 transition-all">⬜ 任務一</span>
+                <span id="badge-step-1" class="px-2.5 py-1 rounded-lg text-xs font-black bg-indigo-950 text-slate-300 border border-slate-600 transition-all">⬜ 任務二</span>
+                <span id="badge-step-2" class="px-2.5 py-1 rounded-lg text-xs font-black bg-indigo-950 text-slate-300 border border-slate-600 transition-all">⬜ 任務三</span>
+                <span id="badge-step-3" class="px-2.5 py-1 rounded-lg text-xs font-black bg-indigo-950 text-slate-300 border border-slate-600 transition-all">⬜ 小測驗</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- 步驟導覽分頁 -->
+    <nav class="bg-slate-950/95 backdrop-blur shadow-md sticky top-0 z-30 border-b border-indigo-800/80">
+        <div class="max-w-6xl mx-auto px-2 sm:px-4">
+            <div class="grid grid-cols-4 gap-1.5 sm:gap-3 py-2.5">
+                <button onclick="switchTab(0)" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 px-2 sm:px-4 rounded-xl font-bold text-xs sm:text-sm transition-all bg-gradient-to-r from-cyan-500 to-indigo-600 text-white shadow-md cursor-pointer">
+                    <span class="text-base sm:text-lg">✨</span>
+                    <span>任務一：影分身術</span>
+                </button>
+                <button onclick="switchTab(1)" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 px-2 sm:px-4 rounded-xl font-bold text-xs sm:text-sm transition-all bg-slate-900 text-slate-200 hover:bg-slate-800 cursor-pointer">
+                    <span class="text-base sm:text-lg">🎲</span>
+                    <span>任務二：百變寶物</span>
+                </button>
+                <button onclick="switchTab(2)" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 px-2 sm:px-4 rounded-xl font-bold text-xs sm:text-sm transition-all bg-slate-900 text-slate-200 hover:bg-slate-800 cursor-pointer">
+                    <span class="text-base sm:text-lg">🧹</span>
+                    <span>任務三：分身清理</span>
+                </button>
+                <button onclick="switchTab(3)" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 px-2 sm:px-4 rounded-xl font-bold text-xs sm:text-sm transition-all bg-slate-900 text-purple-200 hover:bg-slate-800 cursor-pointer">
+                    <span class="text-base sm:text-lg">💠</span>
+                    <span>鑽石小測驗</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主要內容區 -->
+    <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1">
+
+        <!-- ========================================== -->
+        <!-- 任務一：影分身術！（迴圈與分身自動生成） -->
+        <!-- ========================================== -->
+        <section id="panel-0" class="tab-panel space-y-5">
+            <div class="bg-slate-900/90 rounded-2xl p-4 sm:p-5 shadow-lg border-2 border-cyan-400/30 border-l-8 border-l-cyan-400 space-y-3">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-black text-cyan-300">✨ 任務一：影分身術！（迴圈與分身自動生成）</h2>
+                    <p class="text-sm text-slate-300 mt-1">
+                        調整生成數量並按下綠旗！先體驗兩種常見的<strong>分身地雷 Bug</strong>，再切換到<strong>✅ 完美影分身</strong>收集完一整輪寶物即可通關！
+                    </p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <button id="t1-btn-stack" onclick="setT1Mode('stack')" class="px-3 py-2.5 rounded-xl text-xs sm:text-sm font-black transition-all bg-rose-600 text-white shadow-md cursor-pointer">
+                        ❌ 疊羅漢 Bug（忘記隨機定位）
+                    </button>
+                    <button id="t1-btn-ghost" onclick="setT1Mode('ghost')" class="px-3 py-2.5 rounded-xl text-xs sm:text-sm font-black transition-all bg-slate-800 text-slate-200 hover:bg-slate-700 cursor-pointer">
+                        ❌ 幽靈本尊 Bug（忘記隱藏本尊）
+                    </button>
+                    <button id="t1-btn-ok" onclick="setT1Mode('ok')" class="px-3 py-2.5 rounded-xl text-xs sm:text-sm font-black transition-all bg-slate-800 text-slate-200 hover:bg-slate-700 cursor-pointer">
+                        ✅ 完美影分身（黃金法則）
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- 左側：互動舞台 -->
+                <div class="lg:col-span-7 bg-slate-900/90 p-3 sm:p-4 rounded-2xl shadow-xl border-2 border-indigo-500/40 space-y-3">
+                    <!-- 控制列：數量滑桿 + 綠旗 -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950/80 p-2.5 rounded-xl border border-slate-700">
+                        <button onclick="runT1GreenFlag()" class="flex items-center gap-1.5 bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white font-black px-4 py-2 rounded-xl shadow transition-all cursor-pointer text-xs sm:text-sm">
+                            <span>🚩</span> 綠旗啟動分身
+                        </button>
+                        <div class="flex items-center gap-2 text-xs sm:text-sm font-black text-cyan-200">
+                            <label for="t1-count-slider">生成數量：</label>
+                            <input id="t1-count-slider" type="range" min="3" max="10" value="6" oninput="updateT1Slider(this.value)" class="w-24 accent-cyan-400 cursor-pointer">
+                            <span id="t1-count-label" class="bg-cyan-500/20 border border-cyan-400/50 px-2 py-0.5 rounded-lg text-cyan-300">6 顆</span>
+                        </div>
+                    </div>
+
+                    <!-- 4:3 星鑽舞台 -->
+                    <div id="t1-stage" class="stage-wrapper w-full rounded-xl border-2 border-cyan-400/60 bg-gradient-to-b from-indigo-950 via-slate-900 to-purple-950">
+                        <!-- Scratch 變數顯示 -->
+                        <div class="absolute top-3 left-3 z-20 scratch-monitor">
+                            <span class="text-xs font-black text-slate-700">分數</span>
+                            <span id="t1-score-val" class="scratch-monitor-val text-xs sm:text-sm">0</span>
+                        </div>
+
+                        <!-- 分身容器 -->
+                        <div id="t1-clones-layer" class="absolute inset-0 pointer-events-none"></div>
+                        <!-- 飄浮文字容器 -->
+                        <div id="t1-pop-layer" class="absolute inset-0 pointer-events-none"></div>
+
+                        <!-- 勇者 -->
+                        <div id="t1-hero" class="absolute w-12 h-12 -ml-6 -mt-6 flex items-center justify-center pointer-events-none text-3xl z-20" style="left: 14%; top: 50%;">
+                            <span class="drop-shadow-[0_0_10px_rgba(34,211,238,0.9)]">🛡️</span>
+                        </div>
+
+                        <!-- 提示橫幅 -->
+                        <div id="t1-toast" class="hidden absolute bottom-3 left-3 right-3 px-4 py-2 rounded-xl font-black text-xs sm:text-sm text-center shadow-lg z-30"></div>
+                    </div>
+
+                    <!-- 虛擬方向鍵 -->
+                    <div class="flex flex-col items-center pt-1">
+                        <span class="text-xs font-bold text-slate-400 mb-1.5">方向鍵 / WASD 或按住虛擬按鍵收集分身：</span>
+                        <div class="grid grid-cols-3 gap-2 w-44">
+                            <div></div>
+                            <button data-key="ArrowUp" class="dpad-btn h-11 rounded-xl bg-slate-800 border-2 border-cyan-400/60 text-cyan-200 font-black text-lg shadow flex items-center justify-center cursor-pointer">⬆️</button>
+                            <div></div>
+                            <button data-key="ArrowLeft" class="dpad-btn h-11 rounded-xl bg-slate-800 border-2 border-cyan-400/60 text-cyan-200 font-black text-lg shadow flex items-center justify-center cursor-pointer">⬅️</button>
+                            <button data-key="ArrowDown" class="dpad-btn h-11 rounded-xl bg-slate-800 border-2 border-cyan-400/60 text-cyan-200 font-black text-lg shadow flex items-center justify-center cursor-pointer">⬇️</button>
+                            <button data-key="ArrowRight" class="dpad-btn h-11 rounded-xl bg-slate-800 border-2 border-cyan-400/60 text-cyan-200 font-black text-lg shadow flex items-center justify-center cursor-pointer">➡️</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右側：Scratch 3.0 積木面板 -->
+                <div class="lg:col-span-5 space-y-4">
+                    <div class="bg-slate-900/90 p-5 rounded-2xl shadow-xl border-2 border-indigo-500/40 space-y-3">
+                        <h3 class="font-black text-white flex items-center gap-2">
+                            <span class="bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 px-2.5 py-0.5 rounded-lg text-sm">寶物的兩串積木</span>
+                            <span id="t1-blk-title" class="text-rose-300 text-sm">❌ 疊羅漢 Bug</span>
+                        </h3>
+
+                        <!-- 串 1：當綠旗被點擊 (本尊) -->
+                        <div class="bg-slate-950/90 p-3.5 rounded-xl border border-slate-700 font-bold text-xs space-y-0.5">
+                            <div class="text-amber-300 font-black mb-1">【本尊】負責生分身：</div>
+                            <div id="t1-blk-hat" class="scratch-event block-hat px-3 py-1.5 w-fit transition-all">當 🚩 被點擊</div>
+                            <div id="t1-blk-hide-master" class="scratch-looks block-stack px-3 py-1.5 w-fit transition-all">隱藏</div>
+                            <div id="t1-blk-miss-hide" class="hidden border-2 border-dashed border-rose-400 bg-rose-950/60 text-rose-300 rounded-lg px-2.5 py-1 w-fit my-0.5">
+                                ❌ 忘記放「隱藏」本尊！
+                            </div>
+                            <div id="t1-blk-repeat" class="scratch-control block-c-outer border-[#FFAB19] bg-[#FFAB19]/15 p-2 mt-0.5 transition-all">
+                                <div class="bg-[#FFAB19] text-white px-2 py-0.5 rounded w-fit -ml-1 -mt-1 mb-1">重複 <span id="t1-blk-n" class="block-input text-xs">6</span> 次</div>
+                                <div class="scratch-control block-stack px-3 py-1.5 w-fit ml-1">建立 <span class="block-dropdown">自己 ▾</span> 的分身</div>
+                            </div>
+                        </div>
+
+                        <!-- 串 2：當分身產生 -->
+                        <div class="bg-slate-950/90 p-3.5 rounded-xl border border-slate-700 font-bold text-xs space-y-0.5">
+                            <div class="text-cyan-300 font-black mb-1">【分身】負責出現與被收集：</div>
+                            <div id="t1-blk-clone-hat" class="scratch-control block-hat px-3 py-1.5 w-fit transition-all">當分身產生</div>
+                            <div class="scratch-looks block-stack px-3 py-1.5 w-fit">顯示</div>
+                            <div id="t1-blk-randpos" class="hidden scratch-motion block-stack px-3 py-1.5 w-fit transition-all">定位到 <span class="block-dropdown">隨機位置 ▾</span></div>
+                            <div id="t1-blk-miss-pos" class="border-2 border-dashed border-rose-400 bg-rose-950/60 text-rose-300 rounded-lg px-2.5 py-1 w-fit my-0.5">
+                                ❌ 忘記放「定位到 [隨機位置]」！
+                            </div>
+                            <div class="scratch-control block-stack px-3 py-1.5 w-fit flex items-center gap-1 flex-wrap">
+                                等待直到 <span class="scratch-sensing block-boolean text-xs">碰到 <span class="block-dropdown">勇者 ▾</span> ?</span>
+                            </div>
+                            <div id="t1-blk-eat" class="scratch-variable block-stack px-3 py-1.5 w-fit transition-all">變數 <span class="block-dropdown">分數 ▾</span> 改變 <span class="block-input text-xs">1</span></div>
+                            <div class="scratch-control block-cap px-3 py-1.5 w-fit">刪除這個分身</div>
+                        </div>
+
+                        <div id="t1-explain" class="bg-indigo-950/80 p-3 rounded-xl border border-cyan-400/30 text-xs text-cyan-100 leading-relaxed">
+                            ⚠️ 沒有「定位到隨機位置」，所有分身都會疊在正中央變成疊羅漢，勇者一碰分數就會瞬間暴衝！
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end">
+                        <button onclick="switchTab(1)" class="bg-gradient-to-r from-cyan-500 to-purple-600 hover:from-cyan-400 hover:to-purple-500 text-white font-black px-6 py-3 rounded-xl shadow-lg transition-all flex items-center gap-2 cursor-pointer">
+                            前往任務二：百變寶物機關 <span>➡️</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 任務二：百變寶物機關（不同種類寶物與複合計分） -->
+        <!-- ========================================== -->
+        <section id="panel-1" class="tab-panel hidden space-y-5">
+            <div class="bg-slate-900/90 rounded-2xl p-4 sm:p-5 shadow-lg border-2 border-purple-400/30 border-l-8 border-l-purple-400 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-black text-purple-300">🎲 任務二：百變寶物機關（不同種類寶物與複合計分）</h2>
+                    <p class="text-sm text-slate-300 mt-1">
+                        用「隨機取數」讓分身變出 🪙金幣(+1)、💎鑽石(+3)、💣陷阱(-2)！移動勇者去碰不同寶物，觀察右側哪一條<strong>條件分支</strong>會發光！（碰過全部 3 種或分數達 6 分即通關）
+                    </p>
+                </div>
+                <div class="flex bg-slate-950 p-1 rounded-xl border border-slate-700 shrink-0">
+                    <button id="t2-prob-std" onclick="setT2Prob('std')" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-black transition-all bg-purple-600 text-white shadow cursor-pointer">
+                        🌲 標準森林（均衡）
+                    </button>
+                    <button id="t2-prob-rich" onclick="setT2Prob('rich')" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-black transition-all text-slate-300 hover:text-white cursor-pointer">
+                        💎 藏寶密室（高鑽石）
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- 左側：互動舞台 -->
+                <div class="lg:col-span-7 bg-slate-900/90 p-3 sm:p-4 rounded-2xl shadow-xl border-2 border-purple-500/40 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950/80 p-2.5 rounded-xl border border-slate-700">
+                        <button onclick="runT2GreenFlag()" class="flex items-center gap-1.5 bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white font-black px-4 py-2 rounded-xl shadow transition-all cursor-pointer text-xs sm:text-sm">
+                            <span>🚩</span> 生成 8 個百變分身
+                        </button>
+                        <div class="flex items-center gap-2 text-xs font-black">
+                            <span id="t2-got-coin" class="px-2 py-1 rounded-lg bg-slate-800 text-slate-400 border border-slate-700">🪙 未碰</span>
+                            <span id="t2-got-dia" class="px-2 py-1 rounded-lg bg-slate-800 text-slate-400 border border-slate-700">💎 未碰</span>
+                            <span id="t2-got-bomb" class="px-2 py-1 rounded-lg bg-slate-800 text-slate-400 border border-slate-700">💣 未碰</span>
+                        </div>
+                    </div>
+
+                    <div id="t2-stage" class="stage-wrapper w-full rounded-xl border-2 border-purple-400/60 bg-gradient-to-b from-slate-950 via-indigo-950 to-purple-950">
+                        <div class="absolute top-3 left-3 z-20 scratch-monitor">
+                            <span class="text-xs font-black text-slate-700">分數</span>
+                            <span id="t2-score-val" class="scratch-monitor-val text-xs sm:text-sm">0</span>
+                        </div>
+
+                        <div id="t2-clones-layer" class="absolute inset-0 pointer-events-none"></div>
+                        <div id="t2-pop-layer" class="absolute inset-0 pointer-events-none"></div>
+
+                        <!-- 勇者 -->
+                        <div id="t2-hero" class="absolute w-12 h-12 -ml-6 -mt-6 flex items-center justify-center pointer-events-none text-3xl z-20" style="left: 14%; top: 50%;">
+                            <span class="drop-shadow-[0_0_10px_rgba(192,132,252,0.9)]">🛡️</span>
+                        </div>
+
+                        <div id="t2-toast" class="hidden absolute bottom-3 left-3 right-3 px-4 py-2 rounded-xl font-black text-xs sm:text-sm text-center shadow-lg z-30"></div>
+                    </div>
+
+                    <!-- 虛擬方向鍵 -->
+                    <div class="flex flex-col items-center pt-1">
+                        <div class="grid grid-cols-3 gap-2 w-44">
+                            <div></div>
+                            <button data-key="ArrowUp" class="dpad-btn h-11 rounded-xl bg-slate-800 border-2 border-purple-400/60 text-purple-200 font-black text-lg shadow flex items-center justify-center cursor-pointer">⬆️</button>
+                            <div></div>
+                            <button data-key="ArrowLeft" class="dpad-btn h-11 rounded-xl bg-slate-800 border-2 border-purple-400/60 text-purple-200 font-black text-lg shadow flex items-center justify-center cursor-pointer">⬅️</button>
+                            <button data-key="ArrowDown" class="dpad-btn h-11 rounded-xl bg-slate-800 border-2 border-purple-400/60 text-purple-200 font-black text-lg shadow flex items-center justify-center cursor-pointer">⬇️</button>
+                            <button data-key="ArrowRight" class="dpad-btn h-11 rounded-xl bg-slate-800 border-2 border-purple-400/60 text-purple-200 font-black text-lg shadow flex items-center justify-center cursor-pointer">➡️</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右側：隨機造型 + 複合條件計分積木 -->
+                <div class="lg:col-span-5 space-y-4">
+                    <div class="bg-slate-900/90 p-4 sm:p-5 rounded-2xl shadow-xl border-2 border-purple-500/40 space-y-3">
+                        <h3 class="font-black text-white flex items-center gap-2 text-sm sm:text-base">
+                            <span class="bg-purple-500/20 text-purple-300 border border-purple-400/40 px-2.5 py-0.5 rounded-lg text-xs">複合邏輯透視</span>
+                            隨機決定造型 ＋ 依造型給分
+                        </h3>
+
+                        <!-- 隨機決定造型提示 -->
+                        <div class="bg-slate-950/90 p-3 rounded-xl border border-slate-700 font-bold text-xs space-y-1">
+                            <div class="text-cyan-300">當分身產生時，先抽亂數決定造型：</div>
+                            <div class="scratch-variable block-stack px-2.5 py-1.5 w-fit flex items-center gap-1 flex-wrap">
+                                變數 <span class="block-dropdown">抽獎 ▾</span> 設為
+                                <span class="scratch-operator block-reporter text-xs">隨機取數 <span class="block-input text-xs">1</span> 到 <span class="block-input text-xs">10</span></span>
+                            </div>
+                            <div id="t2-prob-desc" class="text-[11px] text-slate-300 pt-1">
+                                🌲 標準森林：1~5 換金幣(50%)、6~8 換鑽石(30%)、9~10 換陷阱(20%)
+                            </div>
+                        </div>
+
+                        <!-- 碰撞時的複合條件判斷 -->
+                        <div class="bg-slate-950/90 p-3 rounded-xl border border-slate-700 font-bold text-xs space-y-1">
+                            <div class="text-amber-300 mb-1">碰到勇者時，依「造型名稱」給不同分數：</div>
+
+                            <!-- 分支 1：金幣 -->
+                            <div id="t2-branch-coin" class="border-l-[10px] border-[#FFAB19] bg-[#FFAB19]/15 rounded-lg p-1.5 transition-all">
+                                <div class="bg-[#FFAB19] text-white px-2 py-1 rounded flex items-center gap-1 flex-wrap mb-1">
+                                    如果
+                                    <span class="scratch-operator block-boolean text-[11px]">
+                                        <span class="scratch-looks block-reporter text-[11px]">造型名稱</span> = <span class="block-input text-[11px]">金幣</span>
+                                    </span>
+                                    那麼
+                                </div>
+                                <div class="scratch-variable block-stack px-2.5 py-1 w-fit ml-2">變數 <span class="block-dropdown">分數 ▾</span> 改變 <span class="block-input text-xs">1</span></div>
+                            </div>
+
+                            <!-- 分支 2：否則如果鑽石 -->
+                            <div id="t2-branch-dia" class="border-l-[10px] border-[#FFAB19] bg-[#FFAB19]/15 rounded-lg p-1.5 transition-all">
+                                <div class="bg-[#FFAB19] text-white px-2 py-1 rounded flex items-center gap-1 flex-wrap mb-1">
+                                    否則 如果
+                                    <span class="scratch-operator block-boolean text-[11px]">
+                                        <span class="scratch-looks block-reporter text-[11px]">造型名稱</span> = <span class="block-input text-[11px]">鑽石</span>
+                                    </span>
+                                    那麼
+                                </div>
+                                <div class="scratch-variable block-stack px-2.5 py-1 w-fit ml-2">變數 <span class="block-dropdown">分數 ▾</span> 改變 <span class="block-input text-xs">3</span></div>
+                            </div>
+
+                            <!-- 分支 3：否則陷阱 -->
+                            <div id="t2-branch-bomb" class="border-l-[10px] border-[#FFAB19] bg-[#FFAB19]/15 rounded-lg p-1.5 transition-all">
+                                <div class="bg-[#FFAB19] text-white px-2 py-0.5 rounded w-fit mb-1">否則（就是陷阱！）</div>
+                                <div class="scratch-variable block-stack px-2.5 py-1 w-fit ml-2">變數 <span class="block-dropdown">分數 ▾</span> 改變 <span class="block-input text-xs">-2</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end">
+                        <button onclick="switchTab(2)" class="bg-gradient-to-r from-cyan-500 to-purple-600 hover:from-cyan-400 hover:to-purple-500 text-white font-black px-6 py-3 rounded-xl shadow-lg transition-all flex items-center gap-2 cursor-pointer">
+                            前往任務三：分身清理與重置 <span>➡️</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 任務三：分身清理與完美重置 -->
+        <!-- ========================================== -->
+        <section id="panel-2" class="tab-panel hidden space-y-5">
+            <div class="bg-slate-900/90 rounded-2xl p-4 sm:p-5 shadow-lg border-2 border-sky-400/30 border-l-8 border-l-sky-400 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-black text-sky-300">🧹 任務三：分身清理與完美重置（刪除分身與防爆量）</h2>
+                    <p class="text-sm text-slate-300 mt-1">
+                        先在<strong>❌ 只隱藏不刪除 Bug</strong> 打開「透視眼鏡」或猛按「新增一波分身」體驗分身爆量；再切換<strong>✅ 完美清理與重置</strong>吃光 6 顆寶物並按綠旗重置即通關！
+                    </p>
+                </div>
+                <div class="flex bg-slate-950 p-1 rounded-xl border border-slate-700 shrink-0">
+                    <button id="t3-btn-bug" onclick="setT3Mode('bug')" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-black transition-all bg-rose-600 text-white shadow cursor-pointer">
+                        ❌ 只隱藏不刪除 Bug
+                    </button>
+                    <button id="t3-btn-ok" onclick="setT3Mode('ok')" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-black transition-all text-slate-300 hover:text-white cursor-pointer">
+                        ✅ 完美清理與重置
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- 左側：儀表板與舞台 -->
+                <div class="lg:col-span-7 bg-slate-900/90 p-3 sm:p-4 rounded-2xl shadow-xl border-2 border-sky-500/40 space-y-3">
+                    <!-- 頂部顯眼儀表板 -->
+                    <div class="grid grid-cols-3 gap-2 text-center">
+                        <div class="bg-slate-950/90 p-2 rounded-xl border border-slate-700">
+                            <div class="text-[11px] text-slate-400 font-bold">分數</div>
+                            <div id="t3-dash-score" class="text-lg font-black text-amber-400">0</div>
+                        </div>
+                        <div id="t3-dash-alive-box" class="bg-slate-950/90 p-2 rounded-xl border border-slate-700 transition-all">
+                            <div class="text-[11px] text-slate-400 font-bold">存活分身數 (含隱藏)</div>
+                            <div id="t3-dash-alive" class="text-lg font-black text-cyan-300">6</div>
+                        </div>
+                        <div class="bg-slate-950/90 p-2 rounded-xl border border-slate-700">
+                            <div class="text-[11px] text-slate-400 font-bold">重新開始次數</div>
+                            <div id="t3-dash-restarts" class="text-lg font-black text-purple-300">0</div>
+                        </div>
+                    </div>
+
+                    <!-- 控制按鈕列 -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950/80 p-2 rounded-xl border border-slate-700">
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="runT3GreenFlag()" class="flex items-center gap-1 bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white font-black px-3.5 py-2 rounded-xl shadow cursor-pointer text-xs">
+                                <span>🟢</span> 綠旗重新開始
+                            </button>
+                            <button id="t3-wave-btn" onclick="spawnT3Wave()" class="flex items-center gap-1 bg-amber-500 hover:bg-amber-600 active:scale-95 text-slate-950 font-black px-3.5 py-2 rounded-xl shadow cursor-pointer text-xs">
+                                <span>➕</span> 新增一波分身
+                            </button>
+                        </div>
+                        <button id="t3-xray-btn" onclick="toggleT3Xray()" class="flex items-center gap-1 bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-400/50 font-black px-3 py-2 rounded-xl cursor-pointer text-xs transition-all">
+                            <span>👁️</span> 開啟透視眼鏡
+                        </button>
+                    </div>
+
+                    <div id="t3-stage" class="stage-wrapper w-full rounded-xl border-2 border-sky-400/60 bg-gradient-to-b from-slate-950 via-indigo-950 to-slate-900">
+                        <div id="t3-clones-layer" class="absolute inset-0 pointer-events-none"></div>
+
+                        <!-- 勇者 -->
+                        <div id="t3-hero" class="absolute w-12 h-12 -ml-6 -mt-6 flex items-center justify-center pointer-events-none text-3xl z-20" style="left: 14%; top: 50%;">
+                            <span class="drop-shadow-[0_0_10px_rgba(56,189,248,0.9)]">🛡️</span>
+                        </div>
+
+                        <!-- 暴走警報或提示 -->
+                        <div id="t3-alert" class="hidden absolute bottom-3 left-3 right-3 px-4 py-2.5 rounded-xl font-black text-xs sm:text-sm text-center shadow-lg z-30"></div>
+                    </div>
+
+                    <!-- 虛擬方向鍵 -->
+                    <div class="flex flex-col items-center pt-1">
+                        <div class="grid grid-cols-3 gap-2 w-44">
+                            <div></div>
+                            <button data-key="ArrowUp" class="dpad-btn h-11 rounded-xl bg-slate-800 border-2 border-sky-400/60 text-sky-200 font-black text-lg shadow flex items-center justify-center cursor-pointer">⬆️</button>
+                            <div></div>
+                            <button data-key="ArrowLeft" class="dpad-btn h-11 rounded-xl bg-slate-800 border-2 border-sky-400/60 text-sky-200 font-black text-lg shadow flex items-center justify-center cursor-pointer">⬅️</button>
+                            <button data-key="ArrowDown" class="dpad-btn h-11 rounded-xl bg-slate-800 border-2 border-sky-400/60 text-sky-200 font-black text-lg shadow flex items-center justify-center cursor-pointer">⬇️</button>
+                            <button data-key="ArrowRight" class="dpad-btn h-11 rounded-xl bg-slate-800 border-2 border-sky-400/60 text-sky-200 font-black text-lg shadow flex items-center justify-center cursor-pointer">➡️</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右側：錯誤 vs 正確清理積木對比 -->
+                <div class="lg:col-span-5 space-y-4">
+                    <div class="bg-slate-900/90 p-5 rounded-2xl shadow-xl border-2 border-sky-500/40 space-y-4">
+                        <h3 class="font-black text-white flex items-center gap-2">
+                            <span class="bg-sky-500/20 text-sky-300 border border-sky-400/40 px-2.5 py-0.5 rounded-lg text-sm">積木對比</span>
+                            隱藏 vs 刪除這個分身
+                        </h3>
+
+                        <!-- 錯誤寫法 -->
+                        <div id="t3-blk-bad" class="bg-rose-950/40 p-3.5 rounded-xl border border-rose-500/50 font-bold text-xs space-y-1">
+                            <div class="text-rose-300 font-black">❌ 錯誤寫法（分身殘留佔記憶體）：</div>
+                            <div class="scratch-variable block-stack px-3 py-1.5 w-fit">變數 <span class="block-dropdown">分數 ▾</span> 改變 <span class="block-input text-xs">1</span></div>
+                            <div class="scratch-looks block-stack px-3 py-1.5 w-fit line-through decoration-rose-400 decoration-4 opacity-80">隱藏</div>
+                        </div>
+
+                        <!-- 正確寫法 -->
+                        <div id="t3-blk-good" class="bg-emerald-950/40 p-3.5 rounded-xl border border-emerald-500/50 font-bold text-xs space-y-1 transition-all">
+                            <div class="text-emerald-300 font-black">✅ 正確寫法（徹底刪除＋綠旗重置）：</div>
+                            <div class="scratch-variable block-stack px-3 py-1.5 w-fit">變數 <span class="block-dropdown">分數 ▾</span> 改變 <span class="block-input text-xs">1</span></div>
+                            <div id="t3-blk-delete" class="scratch-control block-cap px-3 py-1.5 w-fit transition-all">刪除這個分身</div>
+                            <div class="pt-2 mt-2 border-t border-emerald-500/30 text-emerald-200">
+                                💡 按下 🚩 綠旗時，Scratch 會自動清除所有舊分身，再搭配「分數設為 0」與「勇者回起點」，就能完美重置！
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end">
+                        <button onclick="switchTab(3)" class="bg-gradient-to-r from-purple-500 to-cyan-500 hover:from-purple-400 hover:to-cyan-400 text-white font-black px-6 py-3 rounded-xl shadow-lg transition-all flex items-center gap-2 cursor-pointer">
+                            挑戰最後關卡：鑽石小測驗 <span>💠</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 任務四：鑽石級認證小測驗 -->
+        <!-- ========================================== -->
+        <section id="panel-3" class="tab-panel hidden space-y-5">
+            <div class="bg-slate-900/90 rounded-2xl p-5 shadow-lg border-2 border-purple-400/30 border-l-8 border-l-purple-400">
+                <h2 class="text-lg sm:text-xl font-black text-purple-300">💠 鑽石級認證小測驗（3 題情境檢核）</h2>
+                <p class="text-sm text-slate-300 mt-1">
+                    全部答對就能解鎖「💠 鑽石級先備知識徽章」與考場必背 3 大鑽石口訣！
+                </p>
+            </div>
+
+            <div class="space-y-4">
+                <!-- 第 1 題 -->
+                <div class="bg-slate-900/90 p-5 rounded-2xl shadow-lg border border-slate-700">
+                    <p class="font-black text-base sm:text-lg text-white mb-3">
+                        <span class="inline-block bg-cyan-400 text-slate-950 text-xs px-2.5 py-1 rounded-lg mr-2">第 1 題</span>
+                        用迴圈建立多個寶物分身時，為什麼「當綠旗被點擊」通常會先放一塊「隱藏」積木？
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <button onclick="answerQuiz(0, 0, true)" class="q-opt-0 text-left px-4 py-3 rounded-xl border-2 border-slate-700 bg-slate-950/70 hover:border-cyan-400 font-bold text-sm text-slate-200 transition-all cursor-pointer">A. 把不會動的「本尊」藏起來，只讓「分身」顯示在舞台上</button>
+                        <button onclick="answerQuiz(0, 1, false)" class="q-opt-0 text-left px-4 py-3 rounded-xl border-2 border-slate-700 bg-slate-950/70 hover:border-cyan-400 font-bold text-sm text-slate-200 transition-all cursor-pointer">B. 讓所有分身都永遠隱形看不到</button>
+                        <button onclick="answerQuiz(0, 2, false)" class="q-opt-0 text-left px-4 py-3 rounded-xl border-2 border-slate-700 bg-slate-950/70 hover:border-cyan-400 font-bold text-sm text-slate-200 transition-all cursor-pointer">C. 讓分數自動加倍</button>
+                        <button onclick="answerQuiz(0, 3, false)" class="q-opt-0 text-left px-4 py-3 rounded-xl border-2 border-slate-700 bg-slate-950/70 hover:border-cyan-400 font-bold text-sm text-slate-200 transition-all cursor-pointer">D. 讓勇者移動速度變快</button>
+                    </div>
+                    <div id="q-feedback-0" class="hidden mt-3 p-3 rounded-xl text-sm font-bold"></div>
+                </div>
+
+                <!-- 第 2 題 -->
+                <div class="bg-slate-900/90 p-5 rounded-2xl shadow-lg border border-slate-700">
+                    <p class="font-black text-base sm:text-lg text-white mb-3">
+                        <span class="inline-block bg-cyan-400 text-slate-950 text-xs px-2.5 py-1 rounded-lg mr-2">第 2 題</span>
+                        想讓同一個分身角色依照造型給不同分數（金幣 +1、鑽石 +3），應該使用哪種積木組合？
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <button onclick="answerQuiz(1, 0, false)" class="q-opt-1 text-left px-4 py-3 rounded-xl border-2 border-slate-700 bg-slate-950/70 hover:border-cyan-400 font-bold text-sm text-slate-200 transition-all cursor-pointer">A. 碰到邊緣就反彈</button>
+                        <button onclick="answerQuiz(1, 1, true)" class="q-opt-1 text-left px-4 py-3 rounded-xl border-2 border-slate-700 bg-slate-950/70 hover:border-cyan-400 font-bold text-sm text-slate-200 transition-all cursor-pointer">B. 「如果...那麼...否則」搭配「造型名稱 = ...」</button>
+                        <button onclick="answerQuiz(1, 2, false)" class="q-opt-1 text-left px-4 py-3 rounded-xl border-2 border-slate-700 bg-slate-950/70 hover:border-cyan-400 font-bold text-sm text-slate-200 transition-all cursor-pointer">C. 只放一塊「等待 1 秒」</button>
+                        <button onclick="answerQuiz(1, 3, false)" class="q-opt-1 text-left px-4 py-3 rounded-xl border-2 border-slate-700 bg-slate-950/70 hover:border-cyan-400 font-bold text-sm text-slate-200 transition-all cursor-pointer">D. 把造型全部刪除</button>
+                    </div>
+                    <div id="q-feedback-1" class="hidden mt-3 p-3 rounded-xl text-sm font-bold"></div>
+                </div>
+
+                <!-- 第 3 題 -->
+                <div class="bg-slate-900/90 p-5 rounded-2xl shadow-lg border border-slate-700">
+                    <p class="font-black text-base sm:text-lg text-white mb-3">
+                        <span class="inline-block bg-cyan-400 text-slate-950 text-xs px-2.5 py-1 rounded-lg mr-2">第 3 題</span>
+                        勇者吃到寶物分身後，為什麼建議用「刪除這個分身」而不是「隱藏」？
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <button onclick="answerQuiz(2, 0, false)" class="q-opt-2 text-left px-4 py-3 rounded-xl border-2 border-slate-700 bg-slate-950/70 hover:border-cyan-400 font-bold text-sm text-slate-200 transition-all cursor-pointer">A. 因為「刪除這個分身」積木顏色比較好看</button>
+                        <button onclick="answerQuiz(2, 1, false)" class="q-opt-2 text-left px-4 py-3 rounded-xl border-2 border-slate-700 bg-slate-950/70 hover:border-cyan-400 font-bold text-sm text-slate-200 transition-all cursor-pointer">B. 因為「隱藏」積木在 Scratch 3.0 不能用</button>
+                        <button onclick="answerQuiz(2, 2, true)" class="q-opt-2 text-left px-4 py-3 rounded-xl border-2 border-slate-700 bg-slate-950/70 hover:border-cyan-400 font-bold text-sm text-slate-200 transition-all cursor-pointer">C. 徹底清除分身釋放記憶體，避免分身殘留重複計分或超過數量上限</button>
+                        <button onclick="answerQuiz(2, 3, false)" class="q-opt-2 text-left px-4 py-3 rounded-xl border-2 border-slate-700 bg-slate-950/70 hover:border-cyan-400 font-bold text-sm text-slate-200 transition-all cursor-pointer">D. 讓寶物變成怪物追殺勇者</button>
+                    </div>
+                    <div id="q-feedback-2" class="hidden mt-3 p-3 rounded-xl text-sm font-bold"></div>
+                </div>
+            </div>
+
+            <!-- 過關徽章慶祝卡片 -->
+            <div id="badge-reward" class="hidden relative overflow-hidden bg-gradient-to-br from-indigo-950 via-slate-900 to-purple-950 border-4 border-cyan-400 rounded-3xl p-6 sm:p-8 text-center shadow-[0_0_40px_rgba(34,211,238,0.35)]">
+                <div id="confetti-layer" class="absolute inset-0 pointer-events-none"></div>
+                <div class="relative z-10 flex flex-col items-center">
+                    <div class="w-24 h-24 rounded-full bg-gradient-to-tr from-cyan-300 via-sky-200 to-purple-400 flex items-center justify-center text-5xl shadow-xl border-4 border-white mb-4 animate-bounce">
+                        💠
+                    </div>
+                    <span class="bg-cyan-400 text-slate-950 text-xs font-black px-3.5 py-1 rounded-full mb-2">全數答對！鑽石機關完全破解！</span>
+                    <h3 class="text-2xl sm:text-3xl font-black text-white">💠 鑽石級先備知識徽章</h3>
+                    <p class="text-sm sm:text-base text-cyan-100 mt-2 max-w-lg">
+                        太強了！你已經掌握迴圈分身、百變寶物複合邏輯與完美清理技巧！考場必背 3 大鑽石口訣：
+                    </p>
+
+                    <!-- 考場必背 3 大鑽石口訣 -->
+                    <div class="mt-5 w-full max-w-xl grid grid-cols-1 sm:grid-cols-3 gap-3 text-left">
+                        <div class="bg-slate-900/90 p-3.5 rounded-2xl border-2 border-cyan-400/60 shadow">
+                            <div class="text-cyan-300 font-black text-xs mb-1">口訣 1｜影分身術</div>
+                            <div class="font-black text-white text-sm">本尊先隱藏，分身再顯示加隨機。</div>
+                        </div>
+                        <div class="bg-slate-900/90 p-3.5 rounded-2xl border-2 border-purple-400/60 shadow">
+                            <div class="text-purple-300 font-black text-xs mb-1">口訣 2｜百變計分</div>
+                            <div class="font-black text-white text-sm">亂數換造型，判斷造型給不同分。</div>
+                        </div>
+                        <div class="bg-slate-900/90 p-3.5 rounded-2xl border-2 border-sky-400/60 shadow">
+                            <div class="text-sky-300 font-black text-xs mb-1">口訣 3｜完美清理</div>
+                            <div class="font-black text-white text-sm">吃到就刪除，綠旗重置最乾淨。</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="text-center py-4 text-xs text-slate-400 font-medium">
+        國小五年級期末 Scratch 程式能力認證｜《神秘森林大冒險》05 鑽石級賽前自學網
+    </footer>
+
+    <script>
+        // ==========================================
+        // 全域分頁與進度打勾管理
+        // ==========================================
+        let currentTab = 0;
+        const stepCompleted = [false, false, false, false];
+        const stepLabels = ['任務一', '任務二', '任務三', '小測驗'];
+
+        function markStepDone(idx) {
+            if (stepCompleted[idx]) return;
+            stepCompleted[idx] = true;
+            const el = document.getElementById(`badge-step-${idx}`);
+            if (el) {
+                el.className = 'px-2.5 py-1 rounded-lg text-xs font-black bg-cyan-300 text-slate-950 border border-white shadow transition-all';
+                el.textContent = `✅ ${stepLabels[idx]}`;
+            }
+            const doneCount = stepCompleted.filter(Boolean).length;
+            document.getElementById('progress-ratio').textContent = `${doneCount}/4`;
+        }
+
+        function switchTab(index) {
+            currentTab = index;
+            document.querySelectorAll('.tab-panel').forEach((el, i) => {
+                el.classList.toggle('hidden', i !== index);
+            });
+            document.querySelectorAll('.tab-btn').forEach((btn, i) => {
+                if (i === index) {
+                    btn.className = 'tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 px-2 sm:px-4 rounded-xl font-bold text-xs sm:text-sm transition-all bg-gradient-to-r from-cyan-500 to-indigo-600 text-white shadow-md cursor-pointer';
+                } else {
+                    btn.className = 'tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 px-2 sm:px-4 rounded-xl font-bold text-xs sm:text-sm transition-all bg-slate-900 text-slate-200 hover:bg-slate-800 cursor-pointer';
+                }
+            });
+            clearAllKeys();
+        }
+
+        function flashBlock(id, cls = 'block-glow', ms = 650) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.add(cls);
+            setTimeout(() => el.classList.remove(cls), ms);
+        }
+
+        function spawnPopText(layerId, xPct, yPct, text, colorClass) {
+            const layer = document.getElementById(layerId);
+            if (!layer) return;
+            const pop = document.createElement('div');
+            pop.className = `pop-text text-lg sm:text-xl ${colorClass}`;
+            pop.textContent = text;
+            pop.style.left = `${xPct}%`;
+            pop.style.top = `${yPct - 4}%`;
+            layer.appendChild(pop);
+            setTimeout(() => pop.remove(), 750);
+        }
+
+        // ==========================================
+        // 共用鍵盤 (方向鍵 / WASD) 與虛擬方向鍵
+        // ==========================================
+        const activeKeys = { up: false, down: false, left: false, right: false };
+
+        function mapKeyToDir(key) {
+            const k = key.toLowerCase();
+            if (key === 'ArrowUp' || k === 'w') return 'up';
+            if (key === 'ArrowDown' || k === 's') return 'down';
+            if (key === 'ArrowLeft' || k === 'a') return 'left';
+            if (key === 'ArrowRight' || k === 'd') return 'right';
+            return null;
+        }
+
+        function clearAllKeys() {
+            activeKeys.up = activeKeys.down = activeKeys.left = activeKeys.right = false;
+            document.querySelectorAll('.dpad-btn').forEach(b => b.classList.remove('pressed'));
+        }
+
+        window.addEventListener('keydown', (e) => {
+            const dir = mapKeyToDir(e.key);
+            if (dir) {
+                if (currentTab <= 2) e.preventDefault();
+                activeKeys[dir] = true;
+            }
+        });
+        window.addEventListener('keyup', (e) => {
+            const dir = mapKeyToDir(e.key);
+            if (dir) activeKeys[dir] = false;
+        });
+
+        document.querySelectorAll('.dpad-btn').forEach(btn => {
+            const dir = mapKeyToDir(btn.getAttribute('data-key'));
+            const start = (e) => { e.preventDefault(); btn.classList.add('pressed'); if (dir) activeKeys[dir] = true; };
+            const end = (e) => { e.preventDefault(); btn.classList.remove('pressed'); if (dir) activeKeys[dir] = false; };
+            btn.addEventListener('pointerdown', start);
+            btn.addEventListener('pointerup', end);
+            btn.addEventListener('pointerleave', end);
+            btn.addEventListener('pointercancel', end);
+        });
+
+        // ==========================================
+        // 任務一：影分身術！
+        // ==========================================
+        let t1Mode = 'stack'; // 'stack', 'ghost', 'ok'
+        let t1Count = 6;
+        let t1Score = 0;
+        let t1HeroPos = { x: 14, y: 50 };
+        let t1Clones = []; // { id, x, y, isMaster, eaten }
+        let t1GhostToastCooldown = 0;
+
+        function updateT1Slider(val) {
+            t1Count = parseInt(val, 10);
+            document.getElementById('t1-count-label').textContent = `${t1Count} 顆`;
+            document.getElementById('t1-blk-n').textContent = t1Count;
+        }
+
+        function setT1Mode(mode) {
+            t1Mode = mode;
+            const titles = {
+                stack: '❌ 疊羅漢 Bug',
+                ghost: '❌ 幽靈本尊 Bug',
+                ok: '✅ 完美影分身'
+            };
+            const explains = {
+                stack: '⚠️ 沒有「定位到隨機位置」，所有分身都會疊在正中央變成疊羅漢，勇者一碰分數就會瞬間暴衝！',
+                ghost: '👻 忘記在綠旗先「隱藏」本尊，結果中央留著一顆沒寫碰撞程式的幽靈本尊，怎麼撞都吃不掉！',
+                ok: '✨ 黃金法則：綠旗先「隱藏」本尊，重複 N 次建立分身；當分身產生再「顯示」並「定位到隨機位置」！'
+            };
+
+            ['stack', 'ghost', 'ok'].forEach(m => {
+                const btn = document.getElementById(`t1-btn-${m}`);
+                if (m === mode) {
+                    btn.className = m === 'ok'
+                        ? 'px-3 py-2.5 rounded-xl text-xs sm:text-sm font-black transition-all bg-emerald-600 text-white shadow-md cursor-pointer'
+                        : 'px-3 py-2.5 rounded-xl text-xs sm:text-sm font-black transition-all bg-rose-600 text-white shadow-md cursor-pointer';
+                } else {
+                    btn.className = 'px-3 py-2.5 rounded-xl text-xs sm:text-sm font-black transition-all bg-slate-800 text-slate-200 hover:bg-slate-700 cursor-pointer';
+                }
+            });
+
+            const titleEl = document.getElementById('t1-blk-title');
+            titleEl.textContent = titles[mode];
+            titleEl.className = mode === 'ok' ? 'text-emerald-300 text-sm' : 'text-rose-300 text-sm';
+            document.getElementById('t1-explain').textContent = explains[mode];
+
+            // 切換積木顯示
+            document.getElementById('t1-blk-hide-master').classList.toggle('hidden', mode === 'ghost');
+            document.getElementById('t1-blk-miss-hide').classList.toggle('hidden', mode !== 'ghost');
+            document.getElementById('t1-blk-randpos').classList.toggle('hidden', mode === 'stack');
+            document.getElementById('t1-blk-miss-pos').classList.toggle('hidden', mode !== 'stack');
+
+            runT1GreenFlag();
+        }
+
+        function runT1GreenFlag() {
+            t1Score = 0;
+            t1HeroPos = { x: 14, y: 50 };
+            t1Clones = [];
+            document.getElementById('t1-score-val').textContent = '0';
+            document.getElementById('t1-toast').classList.add('hidden');
+            flashBlock('t1-blk-hat', 'block-glow', 500);
+            flashBlock('t1-blk-repeat', 'block-glow', 500);
+
+            if (t1Mode === 'ghost') {
+                // 加入一顆吃不掉的中央本尊
+                t1Clones.push({ id: 'master', x: 50, y: 50, isMaster: true, eaten: false });
+            }
+
+            for (let i = 0; i < t1Count; i++) {
+                let cx = 50, cy = 50;
+                if (t1Mode !== 'stack') {
+                    cx = 24 + Math.random() * 68;
+                    cy = 16 + Math.random() * 70;
+                }
+                t1Clones.push({ id: `c-${i}`, x: cx, y: cy, isMaster: false, eaten: false });
+            }
+            renderT1Clones();
+            renderT1Hero();
+        }
+
+        function renderT1Clones() {
+            const layer = document.getElementById('t1-clones-layer');
+            layer.innerHTML = '';
+            t1Clones.forEach(c => {
+                if (c.eaten) return;
+                const el = document.createElement('div');
+                el.className = 'absolute w-10 h-10 -ml-5 -mt-5 flex flex-col items-center justify-center gem-bob';
+                el.style.left = `${c.x}%`;
+                el.style.top = `${c.y}%`;
+                el.innerHTML = c.isMaster
+                    ? '<span class="text-3xl drop-shadow-[0_0_10px_rgba(244,63,94,0.9)]">💎</span><span class="text-[9px] font-black bg-rose-600 text-white px-1 rounded -mt-1">本尊</span>'
+                    : '<span class="text-3xl drop-shadow-[0_0_8px_rgba(34,211,238,0.9)]">💎</span>';
+                layer.appendChild(el);
+            });
+        }
+
+        function renderT1Hero() {
+            const h = document.getElementById('t1-hero');
+            h.style.left = `${t1HeroPos.x}%`;
+            h.style.top = `${t1HeroPos.y}%`;
+        }
+
+        // ==========================================
+        // 任務二：百變寶物機關
+        // ==========================================
+        let t2ProbMode = 'std'; // 'std' 或 'rich'
+        let t2Score = 0;
+        let t2HeroPos = { x: 14, y: 50 };
+        let t2Clones = [];
+        let t2TouchedTypes = { coin: false, dia: false, bomb: false };
+
+        function setT2Prob(mode) {
+            t2ProbMode = mode;
+            const btnStd = document.getElementById('t2-prob-std');
+            const btnRich = document.getElementById('t2-prob-rich');
+            const desc = document.getElementById('t2-prob-desc');
+
+            if (mode === 'std') {
+                btnStd.className = 'px-3 py-2 rounded-lg text-xs sm:text-sm font-black transition-all bg-purple-600 text-white shadow cursor-pointer';
+                btnRich.className = 'px-3 py-2 rounded-lg text-xs sm:text-sm font-black transition-all text-slate-300 hover:text-white cursor-pointer';
+                desc.textContent = '🌲 標準森林：1~5 換金幣(50%)、6~8 換鑽石(30%)、9~10 換陷阱(20%)';
+            } else {
+                btnRich.className = 'px-3 py-2 rounded-lg text-xs sm:text-sm font-black transition-all bg-cyan-500 text-slate-950 shadow cursor-pointer';
+                btnStd.className = 'px-3 py-2 rounded-lg text-xs sm:text-sm font-black transition-all text-slate-300 hover:text-white cursor-pointer';
+                desc.textContent = '💎 藏寶密室：1~3 換金幣(30%)、4~8 換鑽石(50%)、9~10 換陷阱(20%)';
+            }
+            runT2GreenFlag();
+        }
+
+        function runT2GreenFlag() {
+            t2Score = 0;
+            t2HeroPos = { x: 14, y: 50 };
+            t2Clones = [];
+            document.getElementById('t2-score-val').textContent = '0';
+            document.getElementById('t2-toast').classList.add('hidden');
+
+            // 確保至少有 1 顆金幣、1 顆鑽石、1 顆陷阱方便學生體驗
+            const baseTypes = ['coin', 'dia', 'bomb'];
+            for (let i = 0; i < 8; i++) {
+                let type;
+                if (i < 3) {
+                    type = baseTypes[i];
+                } else {
+                    const r = Math.floor(Math.random() * 10) + 1;
+                    if (t2ProbMode === 'std') {
+                        type = r <= 5 ? 'coin' : (r <= 8 ? 'dia' : 'bomb');
+                    } else {
+                        type = r <= 3 ? 'coin' : (r <= 8 ? 'dia' : 'bomb');
+                    }
+                }
+                t2Clones.push({
+                    x: 24 + Math.random() * 68,
+                    y: 16 + Math.random() * 70,
+                    type,
+                    eaten: false
+                });
+            }
+            renderT2Clones();
+            renderT2Hero();
+        }
+
+        function renderT2Clones() {
+            const layer = document.getElementById('t2-clones-layer');
+            layer.innerHTML = '';
+            const icons = { coin: '🪙', dia: '💎', bomb: '💣' };
+            t2Clones.forEach(c => {
+                if (c.eaten) return;
+                const el = document.createElement('div');
+                el.className = 'absolute w-10 h-10 -ml-5 -mt-5 flex items-center justify-center gem-bob text-3xl';
+                el.style.left = `${c.x}%`;
+                el.style.top = `${c.y}%`;
+                el.textContent = icons[c.type];
+                layer.appendChild(el);
+            });
+        }
+
+        function renderT2Hero() {
+            const h = document.getElementById('t2-hero');
+            h.style.left = `${t2HeroPos.x}%`;
+            h.style.top = `${t2HeroPos.y}%`;
+        }
+
+        // ==========================================
+        // 任務三：分身清理與完美重置
+        // ==========================================
+        let t3Mode = 'bug'; // 'bug' 或 'ok'
+        let t3Xray = false;
+        let t3Score = 0;
+        let t3Restarts = 0;
+        let t3HeroPos = { x: 14, y: 50 };
+        let t3Clones = []; // { x, y, hidden }
+        let t3SawBug = false;
+        let t3ClearedWaveInOk = false;
+
+        function setT3Mode(mode) {
+            t3Mode = mode;
+            const btnBug = document.getElementById('t3-btn-bug');
+            const btnOk = document.getElementById('t3-btn-ok');
+            if (mode === 'bug') {
+                btnBug.className = 'px-3 py-2 rounded-lg text-xs sm:text-sm font-black transition-all bg-rose-600 text-white shadow cursor-pointer';
+                btnOk.className = 'px-3 py-2 rounded-lg text-xs sm:text-sm font-black transition-all text-slate-300 hover:text-white cursor-pointer';
+            } else {
+                btnOk.className = 'px-3 py-2 rounded-lg text-xs sm:text-sm font-black transition-all bg-emerald-600 text-white shadow cursor-pointer';
+                btnBug.className = 'px-3 py-2 rounded-lg text-xs sm:text-sm font-black transition-all text-slate-300 hover:text-white cursor-pointer';
+            }
+            runT3GreenFlag(false);
+        }
+
+        function toggleT3Xray() {
+            t3Xray = !t3Xray;
+            const btn = document.getElementById('t3-xray-btn');
+            if (t3Xray) {
+                btn.className = 'flex items-center gap-1 bg-cyan-500 text-slate-950 border border-white font-black px-3 py-2 rounded-xl cursor-pointer text-xs shadow transition-all';
+                btn.innerHTML = '<span>👁️</span> 透視眼鏡：已開啟';
+                if (t3Mode === 'bug') t3SawBug = true;
+            } else {
+                btn.className = 'flex items-center gap-1 bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-400/50 font-black px-3 py-2 rounded-xl cursor-pointer text-xs transition-all';
+                btn.innerHTML = '<span>👁️</span> 開啟透視眼鏡';
+            }
+            renderT3Clones();
+        }
+
+        function spawnT3Wave() {
+            for (let i = 0; i < 6; i++) {
+                t3Clones.push({
+                    x: 24 + Math.random() * 68,
+                    y: 16 + Math.random() * 70,
+                    hidden: false
+                });
+            }
+            updateT3Dashboard();
+            renderT3Clones();
+        }
+
+        function runT3GreenFlag(countRestart = true) {
+            if (countRestart) {
+                t3Restarts++;
+                if (t3Mode === 'ok' && t3ClearedWaveInOk && t3SawBug) {
+                    markStepDone(2);
+                } else if (t3Mode === 'ok' && t3ClearedWaveInOk) {
+                    // 即使還沒開過透視，只要完美吃光並重置也給予鼓勵並過關
+                    markStepDone(2);
+                }
+            }
+            t3Score = 0;
+            t3HeroPos = { x: 14, y: 50 };
+            t3Clones = [];
+            document.getElementById('t3-alert').classList.add('hidden');
+            spawnT3Wave();
+            renderT3Hero();
+            if (t3Mode === 'ok') flashBlock('t3-blk-good', 'block-glow', 600);
+        }
+
+        function updateT3Dashboard() {
+            document.getElementById('t3-dash-score').textContent = t3Score;
+            document.getElementById('t3-dash-alive').textContent = t3Clones.length;
+            document.getElementById('t3-dash-restarts').textContent = t3Restarts;
+
+            const aliveBox = document.getElementById('t3-dash-alive-box');
+            const alertEl = document.getElementById('t3-alert');
+            if (t3Clones.length >= 18) {
+                t3SawBug = true;
+                aliveBox.className = 'bg-rose-950 p-2 rounded-xl border-2 border-rose-400 animate-pulse';
+                alertEl.className = 'absolute bottom-3 left-3 right-3 px-4 py-2.5 rounded-xl font-black text-xs sm:text-sm text-center shadow-lg z-30 bg-rose-600 text-white';
+                alertEl.textContent = '⚠️ 分身暴走警報！存活分身太多，遊戲變卡了！快改用「刪除這個分身」！';
+            } else {
+                aliveBox.className = 'bg-slate-950/90 p-2 rounded-xl border border-slate-700 transition-all';
+            }
+        }
+
+        function renderT3Clones() {
+            const layer = document.getElementById('t3-clones-layer');
+            layer.innerHTML = '';
+            t3Clones.forEach(c => {
+                if (c.hidden && !t3Xray) return;
+                const el = document.createElement('div');
+                el.className = 'absolute w-10 h-10 -ml-5 -mt-5 flex flex-col items-center justify-center text-3xl';
+                el.style.left = `${c.x}%`;
+                el.style.top = `${c.y}%`;
+                if (c.hidden && t3Xray) {
+                    el.innerHTML = '<span class="opacity-35 grayscale">💎</span><span class="text-[9px] font-black bg-rose-600/90 text-white px-1 rounded -mt-1">幽靈</span>';
+                } else {
+                    el.innerHTML = '<span class="gem-bob drop-shadow-[0_0_8px_rgba(56,189,248,0.9)]">💎</span>';
+                }
+                layer.appendChild(el);
+            });
+        }
+
+        function renderT3Hero() {
+            const h = document.getElementById('t3-hero');
+            h.style.left = `${t3HeroPos.x}%`;
+            h.style.top = `${t3HeroPos.y}%`;
+        }
+
+        // ==========================================
+        // 主動畫迴圈
+        // ==========================================
+        function gameLoop() {
+            const speed = 0.9;
+
+            // --- 任務一 ---
+            if (currentTab === 0) {
+                if (t1GhostToastCooldown > 0) t1GhostToastCooldown--;
+                let moved = false;
+                if (activeKeys.up)    { t1HeroPos.y = Math.max(10, t1HeroPos.y - speed * 1.2); moved = true; }
+                if (activeKeys.down)  { t1HeroPos.y = Math.min(90, t1HeroPos.y + speed * 1.2); moved = true; }
+                if (activeKeys.left)  { t1HeroPos.x = Math.max(7, t1HeroPos.x - speed); moved = true; }
+                if (activeKeys.right) { t1HeroPos.x = Math.min(93, t1HeroPos.x + speed); moved = true; }
+                if (moved) renderT1Hero();
+
+                let changed = false;
+                t1Clones.forEach(c => {
+                    if (c.eaten) return;
+                    if (Math.hypot(t1HeroPos.x - c.x, t1HeroPos.y - c.y) < 10) {
+                        if (c.isMaster) {
+                            if (t1GhostToastCooldown === 0) {
+                                t1GhostToastCooldown = 60;
+                                const toast = document.getElementById('t1-toast');
+                                toast.className = 'absolute bottom-3 left-3 right-3 px-4 py-2 rounded-xl font-black text-xs sm:text-sm text-center shadow-lg z-30 bg-rose-600 text-white';
+                                toast.textContent = '👻 我是本尊！沒寫碰撞程式所以吃不掉！快在綠旗先「隱藏」我！';
+                            }
+                        } else {
+                            c.eaten = true;
+                            t1Score++;
+                            changed = true;
+                            spawnPopText('t1-pop-layer', c.x, c.y, '+1', 'text-cyan-300');
+                        }
+                    }
+                });
+
+                if (changed) {
+                    document.getElementById('t1-score-val').textContent = t1Score;
+                    flashBlock('t1-blk-eat', 'block-glow', 350);
+                    renderT1Clones();
+
+                    const remaining = t1Clones.filter(c => !c.isMaster && !c.eaten).length;
+                    if (remaining === 0) {
+                        const toast = document.getElementById('t1-toast');
+                        if (t1Mode === 'ok') {
+                            toast.className = 'absolute bottom-3 left-3 right-3 px-4 py-2 rounded-xl font-black text-xs sm:text-sm text-center shadow-lg z-30 bg-emerald-600 text-white';
+                            toast.textContent = '🎉 完美收集所有分身！任務一達成！';
+                            markStepDone(0);
+                        } else if (t1Mode === 'stack') {
+                            toast.className = 'absolute bottom-3 left-3 right-3 px-4 py-2 rounded-xl font-black text-xs sm:text-sm text-center shadow-lg z-30 bg-rose-600 text-white';
+                            toast.textContent = `😱 疊羅漢一次噴出 +${t1Count} 分！快切換到「✅ 完美影分身」修正吧！`;
+                        }
+                    }
+                }
+            }
+
+            // --- 任務二 ---
+            if (currentTab === 1) {
+                let moved = false;
+                if (activeKeys.up)    { t2HeroPos.y = Math.max(10, t2HeroPos.y - speed * 1.2); moved = true; }
+                if (activeKeys.down)  { t2HeroPos.y = Math.min(90, t2HeroPos.y + speed * 1.2); moved = true; }
+                if (activeKeys.left)  { t2HeroPos.x = Math.max(7, t2HeroPos.x - speed); moved = true; }
+                if (activeKeys.right) { t2HeroPos.x = Math.min(93, t2HeroPos.x + speed); moved = true; }
+                if (moved) renderT2Hero();
+
+                let changed = false;
+                t2Clones.forEach(c => {
+                    if (c.eaten) return;
+                    if (Math.hypot(t2HeroPos.x - c.x, t2HeroPos.y - c.y) < 10) {
+                        c.eaten = true;
+                        changed = true;
+                        t2TouchedTypes[c.type] = true;
+
+                        if (c.type === 'coin') {
+                            t2Score += 1;
+                            spawnPopText('t2-pop-layer', c.x, c.y, '+1', 'text-amber-300');
+                            flashBlock('t2-branch-coin', 'block-glow', 650);
+                            const tag = document.getElementById('t2-got-coin');
+                            tag.className = 'px-2 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-400/60';
+                            tag.textContent = '🪙 已碰';
+                        } else if (c.type === 'dia') {
+                            t2Score += 3;
+                            spawnPopText('t2-pop-layer', c.x, c.y, '+3', 'text-cyan-300');
+                            flashBlock('t2-branch-dia', 'block-glow-purple', 650);
+                            const tag = document.getElementById('t2-got-dia');
+                            tag.className = 'px-2 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-400/60';
+                            tag.textContent = '💎 已碰';
+                        } else {
+                            t2Score -= 2;
+                            spawnPopText('t2-pop-layer', c.x, c.y, '-2', 'text-rose-400');
+                            flashBlock('t2-branch-bomb', 'block-glow-rose', 650);
+                            const stg = document.getElementById('t2-stage');
+                            stg.classList.remove('shake-stage');
+                            void stg.offsetWidth;
+                            stg.classList.add('shake-stage');
+                            const tag = document.getElementById('t2-got-bomb');
+                            tag.className = 'px-2 py-1 rounded-lg bg-rose-500/20 text-rose-300 border border-rose-400/60';
+                            tag.textContent = '💣 已碰';
+                        }
+                    }
+                });
+
+                if (changed) {
+                    document.getElementById('t2-score-val').textContent = t2Score;
+                    renderT2Clones();
+                    if ((t2TouchedTypes.coin && t2TouchedTypes.dia && t2TouchedTypes.bomb) || t2Score >= 6) {
+                        markStepDone(1);
+                        const toast = document.getElementById('t2-toast');
+                        toast.className = 'absolute bottom-3 left-3 right-3 px-4 py-2 rounded-xl font-black text-xs sm:text-sm text-center shadow-lg z-30 bg-emerald-600 text-white';
+                        toast.textContent = '🎉 任務二達成！你已經看懂「造型名稱＋複合條件」給不同分數的原理！';
+                    }
+                }
+            }
+
+            // --- 任務三 ---
+            if (currentTab === 2) {
+                let moved = false;
+                if (activeKeys.up)    { t3HeroPos.y = Math.max(10, t3HeroPos.y - speed * 1.2); moved = true; }
+                if (activeKeys.down)  { t3HeroPos.y = Math.min(90, t3HeroPos.y + speed * 1.2); moved = true; }
+                if (activeKeys.left)  { t3HeroPos.x = Math.max(7, t3HeroPos.x - speed); moved = true; }
+                if (activeKeys.right) { t3HeroPos.x = Math.min(93, t3HeroPos.x + speed); moved = true; }
+                if (moved) renderT3Hero();
+
+                let changed = false;
+                for (let i = t3Clones.length - 1; i >= 0; i--) {
+                    const c = t3Clones[i];
+                    if (c.hidden) continue;
+                    if (Math.hypot(t3HeroPos.x - c.x, t3HeroPos.y - c.y) < 10) {
+                        t3Score++;
+                        changed = true;
+                        if (t3Mode === 'bug') {
+                            c.hidden = true; // 只隱藏不刪除！
+                        } else {
+                            t3Clones.splice(i, 1); // 真正刪除分身！
+                            flashBlock('t3-blk-delete', 'block-glow', 350);
+                        }
+                    }
+                }
+
+                if (changed) {
+                    updateT3Dashboard();
+                    renderT3Clones();
+                    if (t3Mode === 'ok' && t3Clones.length === 0) {
+                        t3ClearedWaveInOk = true;
+                        const alertEl = document.getElementById('t3-alert');
+                        alertEl.className = 'absolute bottom-3 left-3 right-3 px-4 py-2.5 rounded-xl font-black text-xs sm:text-sm text-center shadow-lg z-30 bg-emerald-600 text-white';
+                        alertEl.textContent = '✨ 存活分身已歸零！現在按下「🟢 綠旗重新開始」完成乾淨重置即可通關！';
+                    }
+                }
+            }
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        // ==========================================
+        // 任務四：鑽石級認證小測驗
+        // ==========================================
+        const quizSolved = [false, false, false];
+        const quizExplanations = [
+            {
+                ok: '🎉 答對了！本尊先「隱藏」，當分身產生時再「顯示」並定位到隨機位置，才不會留下吃不掉的幽靈本尊！',
+                no: '💪 再想一下喔！還記得任務一「幽靈本尊 Bug」為什麼中央留著一顆吃不掉的寶石嗎？'
+            },
+            {
+                ok: '🎉 完全正確！用「如果...那麼...否則」檢查「造型名稱 = 金幣 / 鑽石」，就能一個角色變出多種計分寶物！',
+                no: '💪 提示一下：還記得任務二右側發光的那三條「如果 造型名稱 = ...」分支嗎？'
+            },
+            {
+                ok: '🎉 太棒了！「刪除這個分身」能徹底清除分身釋放記憶體，避免分身越積越多導致遊戲卡頓或重複計分！',
+                no: '💪 想想看任務三打開「透視眼鏡」時，只用「隱藏」會留下什麼東西呢？'
+            }
+        ];
+
+        function answerQuiz(qIndex, optIndex, isCorrect) {
+            const buttons = document.querySelectorAll(`.q-opt-${qIndex}`);
+            const fb = document.getElementById(`q-feedback-${qIndex}`);
+
+            buttons.forEach((btn, idx) => {
+                btn.classList.remove('border-emerald-400', 'bg-emerald-950/80', 'text-emerald-200', 'border-rose-400', 'bg-rose-950/80', 'text-rose-200');
+                if (idx === optIndex) {
+                    if (isCorrect) btn.classList.add('border-emerald-400', 'bg-emerald-950/80', 'text-emerald-200');
+                    else btn.classList.add('border-rose-400', 'bg-rose-950/80', 'text-rose-200');
+                }
+            });
+
+            fb.classList.remove('hidden', 'bg-emerald-900/80', 'text-emerald-200', 'bg-rose-900/80', 'text-rose-200');
+            if (isCorrect) {
+                fb.classList.add('bg-emerald-900/80', 'text-emerald-200');
+                fb.textContent = quizExplanations[qIndex].ok;
+                quizSolved[qIndex] = true;
+                checkAllQuizSolved();
+            } else {
+                fb.classList.add('bg-rose-900/80', 'text-rose-200');
+                fb.textContent = quizExplanations[qIndex].no;
+            }
+        }
+
+        function checkAllQuizSolved() {
+            if (quizSolved.every(Boolean)) {
+                markStepDone(3);
+                const reward = document.getElementById('badge-reward');
+                if (reward.classList.contains('hidden')) {
+                    reward.classList.remove('hidden');
+                    spawnConfetti();
+                    reward.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }
+        }
+
+        function spawnConfetti() {
+            const layer = document.getElementById('confetti-layer');
+            layer.innerHTML = '';
+            const colors = ['#22d3ee', '#c084fc', '#38bdf8', '#fbbf24', '#34d399'];
+            for (let i = 0; i < 48; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece rounded-sm';
+                piece.style.left = `${Math.random() * 100}%`;
+                piece.style.backgroundColor = colors[i % colors.length];
+                piece.style.animationDelay = `${Math.random() * 0.7}s`;
+                layer.appendChild(piece);
+            }
+        }
+
+        // 啟動初始化與主迴圈
+        window.onload = function () {
+            runT1GreenFlag();
+            runT2GreenFlag();
+            runT3GreenFlag(false);
+            requestAnimationFrame(gameLoop);
+        };
+    </script>
+</body>
+</html>
