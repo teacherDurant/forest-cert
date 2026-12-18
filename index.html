@@ -282,11 +282,14 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs font-black text-sky-300 mb-1.5">學校 Gmail 信箱 * <span class="text-slate-400 font-normal">（銅銀金電子證書寄送用）</span></label>
-                        <input id="f-email" type="email" required placeholder="例如：s112001@school.edu.tw" class="w-full bg-[#061816] border border-emerald-700 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white focus:border-amber-400 outline-none">
+                        <div class="flex items-stretch bg-[#061816] border border-emerald-700 rounded-xl overflow-hidden focus-within:border-amber-400">
+                            <input id="f-email" type="text" required pattern="[A-Za-z0-9._%+-]+" placeholder="例如：laps111000" class="w-full bg-transparent px-3.5 py-2.5 text-sm font-bold text-white outline-none min-w-0">
+                            <span class="flex items-center px-3 text-xs sm:text-sm font-bold text-emerald-300 bg-[#0b2022] border-l border-emerald-800 shrink-0 select-none">@student.laps.tyc.edu.tw</span>
+                        </div>
                     </div>
                     <div>
                         <label class="block text-xs font-black text-amber-300 mb-1.5">4 碼勇者密語 * <span class="text-slate-400 font-normal">（查詢個人護照用，首次填寫即設定）</span></label>
-                        <input id="f-pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required placeholder="請輸入 4 位數字，例如 1234" class="w-full bg-[#061816] border border-emerald-700 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white focus:border-amber-400 outline-none">
+                        <input id="f-pin" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required placeholder="請輸入 4 位數字，例如 0040" class="w-full bg-[#061816] border border-emerald-700 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white focus:border-amber-400 outline-none">
                     </div>
                 </div>
 
@@ -631,6 +634,19 @@
         // 檔案暫存變數
         let selectedFileBase64 = '';
         let selectedFileName = '';
+        const SCHOOL_EMAIL_DOMAIN = '@student.laps.tyc.edu.tw';
+
+        function normalizeEmail(rawEmail) {
+            const trimmed = String(rawEmail || '').trim();
+            if (!trimmed) return '';
+            if (trimmed.includes('@')) return trimmed;
+            return `${trimmed}${SCHOOL_EMAIL_DOMAIN}`;
+        }
+
+        function normalizePin(rawPin) {
+            const digitsOnly = String(rawPin || '').replace(/\D/g, '').slice(0, 4);
+            return digitsOnly ? digitsOnly.padStart(4, '0') : '';
+        }
 
         // =========================================================
         // 輔助工具：Toast 訊息與設定管理
@@ -837,8 +853,13 @@
                 if (saved.className) document.getElementById('f-class').value = saved.className;
                 if (saved.seatNo) document.getElementById('f-seat').value = saved.seatNo;
                 if (saved.studentName) document.getElementById('f-name').value = saved.studentName;
-                if (saved.email) document.getElementById('f-email').value = saved.email;
-                if (saved.passcode) document.getElementById('f-pin').value = saved.passcode;
+                if (saved.email) {
+                    const emailStr = String(saved.email);
+                    document.getElementById('f-email').value = emailStr.endsWith(SCHOOL_EMAIL_DOMAIN)
+                        ? emailStr.slice(0, -SCHOOL_EMAIL_DOMAIN.length)
+                        : emailStr;
+                }
+                if (saved.passcode) document.getElementById('f-pin').value = normalizePin(saved.passcode);
             }
         }
 
@@ -886,23 +907,28 @@
                 .map(c => c.value);
 
             const logTypeVal = document.getElementById('f-logtype').value;
+            const rawEmail = document.getElementById('f-email').value.trim();
+            const fullEmail = normalizeEmail(rawEmail);
+            const normalizedPin = normalizePin(document.getElementById('f-pin').value);
+            document.getElementById('f-pin').value = normalizedPin;
+
             const profile = {
                 className: document.getElementById('f-class').value,
                 seatNo: document.getElementById('f-seat').value.trim().padStart(2, '0'),
                 studentName: document.getElementById('f-name').value.trim(),
-                email: document.getElementById('f-email').value.trim(),
-                passcode: document.getElementById('f-pin').value.trim()
+                email: fullEmail,
+                passcode: normalizedPin
             };
             saveStudentProfile(profile);
 
-            // 100% 對齊 Code.gs doPost JSON 格式
+            // 100% 對齊 Code.gs doPost JSON 格式（密語加 "'" 前綴避免試算表吃掉開頭 0）
             const payload = {
                 action: logTypeVal === '特訓心得打卡' ? 'checkin' : 'submit',
                 className: profile.className,
                 seatNo: profile.seatNo,
                 studentName: profile.studentName,
                 email: profile.email,
-                passcode: profile.passcode,
+                passcode: `'${profile.passcode}`,
                 level: document.getElementById('f-rank').value,
                 checklist: checkedItems,
                 reflection: document.getElementById('f-reflection').value.trim(),
@@ -987,7 +1013,8 @@
             e.preventDefault();
             const cls = document.getElementById('p-class').value;
             const seat = document.getElementById('p-seat').value.trim().padStart(2, '0');
-            const passcode = document.getElementById('p-pin').value.trim();
+            const passcode = normalizePin(document.getElementById('p-pin').value);
+            document.getElementById('p-pin').value = passcode;
             const gasUrl = getGasUrl();
 
             if (!gasUrl) {
@@ -998,7 +1025,7 @@
                 const key = `hq_demo_student_${cls}_${seat}`;
                 let record = null;
                 try { record = JSON.parse(localStorage.getItem(key)); } catch {}
-                if (record && record.passcode === passcode) {
+                if (record && normalizePin(record.passcode) === passcode) {
                     renderPassportUI(record.student, record.logs);
                 } else {
                     showToast('❌ 查無紀錄或密語錯誤！（模擬模式可點上方「載入範例勇者」）', 'error');
