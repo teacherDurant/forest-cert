@@ -75,7 +75,7 @@
       }
     });
     if (html) view.srcdoc = html;
-    else view.src = './exam.html?v=3';
+    else view.src = './exam.html?v=510';
     frame = view;
     showing = mode;
     status.hidden = true;
