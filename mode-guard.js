@@ -29,7 +29,7 @@
   async function openPage(c, n) {
     // 預覽只會縮減功能，不能透過網址解鎖教學或解除維護。
     const preview = page === 'index.html' && c['網站模式'] === '教學模式'
-      && new URLSearchParams(location.search).get('preview') === 'exam';
+      && (lesson.dataset.preview === 'exam' || new URLSearchParams(location.search).get('preview') === 'exam');
     const mode = preview ? '正式認證' : c['網站模式'];
     if (mode !== '正式認證' && mode !== '教學模式') {
       message('目前暫停開放', '請等候老師通知再開始。');
