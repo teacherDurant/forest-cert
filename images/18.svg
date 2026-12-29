@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360" viewBox="0 0 480 360">
+  <rect width="480" height="360" fill="#0f766e"/>
+  <circle cx="90" cy="80" r="14" fill="#fbbf24" fill-opacity="0.5"/>
+  <circle cx="390" cy="95" r="18" fill="#34d399" fill-opacity="0.5"/>
+  <circle cx="120" cy="285" r="12" fill="#f472b6" fill-opacity="0.5"/>
+  <circle cx="370" cy="275" r="16" fill="#fde047" fill-opacity="0.5"/>
+  <text x="240" y="170" text-anchor="middle" font-family="sans-serif" font-size="48" font-weight="bold" fill="#fde047">過關勝利！</text>
+  <text x="240" y="218" text-anchor="middle" font-family="sans-serif" font-size="18" font-weight="bold" fill="#ffffff">恭喜勇者完成神秘森林冒險！</text>
+</svg>

@@ -69,7 +69,8 @@ async function setupGallery() {
     const items = await r.json();
     for (const [i,[label,svg]] of items.entries()) {
       const a = document.createElement('a'), img = document.createElement('img');
-      a.href = img.src = URL.createObjectURL(new Blob([svg], {type:'image/svg+xml'}));
+      a.href = './images/' + number(i) + '.svg';
+      img.src = URL.createObjectURL(new Blob([svg], {type:'image/svg+xml'}));
       a.download = label + '.svg';
       img.alt = '';
       a.append(img, label.replace('_',' · '));

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="56" viewBox="0 0 160 56">
+  <rect x="4" y="4" width="152" height="48" rx="16" fill="#10b981" stroke="#fef08a" stroke-width="4"/>
+  <rect x="8" y="8" width="144" height="18" rx="10" fill="#34d399" fill-opacity="0.45"/>
+  <text x="80" y="36" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="bold" fill="#ffffff">▶ 開始冒險</text>
+</svg>
