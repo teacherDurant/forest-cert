@@ -10,7 +10,7 @@
 <body class="exam" hidden>
 <header>
   <div class="row"><div class="brand"><img src="logo.png" alt=""><div><strong id="school">龍安國小</strong><small>五年級 Scratch 程式能力認證</small></div></div>
-  <strong class="live">正式認證</strong></div>
+  <button type="button" id="handin">繳交作品 ↑</button><strong class="live">正式認證</strong></div>
 </header>
 <main class="wrap">
   <section class="hero">
@@ -33,5 +33,97 @@
   <div class="row"><h2 id="gallery-title">選擇要下載的圖檔</h2><form method="dialog"><button>關閉 ✕</button></form></div>
   <div id="files"></div>
 </dialog>
+<style>
+#handin{background:#ffdb78;color:#18322b;border:0;padding:10px 16px}
+#paper{max-width:590px;width:95vw;padding:20px}
+#paper fieldset{border:0;padding:0;margin:12px 0;display:grid;grid-template-columns:1fr 1fr;gap:12px;min-width:0}
+#paper label{display:grid;gap:5px;min-width:0}
+#paper input,#paper select{width:100%;min-width:0;font:inherit;background:#08231d;color:white;padding:9px;border:1px solid #618978;border-radius:8px}
+#paper .wide{grid-column:1/-1}
+#paper small{overflow-wrap:anywhere}
+#paper p{line-height:1.6;margin:10px 0}
+#submitExam{background:#ffdb78;color:#122b24}
+#result{overflow-wrap:anywhere}
+@media(max-width:650px){header .row{flex-wrap:wrap;gap:7px}#paper{padding:14px}#paper fieldset{gap:7px}#handin{padding:8px;font-size:14px}}
+</style>
+<dialog id="paper" aria-labelledby="uploadTitle">
+<div class="row"><h2 id="uploadTitle">繳交認證作品</h2><button id="dismiss" type="button">關閉 ✕</button></div>
+<p>請先在 Scratch 選「檔案 → 儲存到你的電腦」。可以重新繳交，老師會收到每次的作品。</p>
+<form id="uploadForm" autocomplete="off">
+<fieldset id="inputs">
+<label>班級<select name="classNameCode" required><option value="">選班級</option></select></label>
+<label>座號<select name="seatNo" required><option value="">選座號</option></select></label>
+<label>姓名<input name="studentName" maxlength="40" required></label>
+<label>學號（只填數字）<input name="schoolNo" inputmode="numeric" pattern="[0-9]{1,15}" maxlength="15" required></label>
+<small class="wide" id="mail">學校信箱會自動帶入</small>
+<label>四碼密語<input type="password" name="passcode" pattern="[0-9]{4}" inputmode="numeric" maxlength="4" autocomplete="off" required></label>
+<label>挑戰等級<select name="level" required></select></label>
+<small class="wide">有繳交過請用原密語，第一次請自訂並記住。</small>
+<label class="wide">作品檔案（.sb3，最大 10 MB）<input type="file" name="project" required accept=".sb3"></label>
+</fieldset>
+<p role="status" id="result"></p>
+<button type="submit" id="submitExam">確認繳交</button>
+</form></dialog>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+ if(window===top)return;
+ const url='https://script.google.com/macros/s/AKfycbySLIXtC3QOuakAM_EJujR-XAt0cxlnHcgrXlw205Au-gsDUozP-8AO1bn15u7fzqqq/exec', $=id=>document.getElementById(id);
+ const form=$('uploadForm'), f=form.elements, modal=$('paper'), send=$('submitExam'), status=$('result');
+ for(let n=501;n<=509;n++)f.classNameCode.add(new Option(n+' 班',n));
+ for(let n=1;n<=35;n++)f.seatNo.add(new Option(n+' 號',String(n).padStart(2,'0')));
+ ranks.forEach(([tier],i)=>f.level.add(new Option(tier,number(i)+' '+tier)));
+ let busy=false, ticket='',done=false;
+ const preview=()=>document.querySelector('.live').textContent.includes('預覽');
+ function setMail(){$('mail').textContent=f.schoolNo.value?'laps'+f.schoolNo.value+'@student.laps.tyc.edu.tw':'學校信箱會自動帶入'}
+ function update(){
+  ticket='';done=false;setMail();send.disabled=preview();
+  status.textContent=preview()?'預覽不收件，正式認證時才能送出。':'';
+ }
+ form.addEventListener('input',update);
+ $('handin').onclick=()=>{
+   if(done){form.reset();update()}
+   if(!ticket)f.level.selectedIndex=current;
+   if(preview()){send.disabled=true;status.textContent='預覽不收件，正式認證時才能送出。'}
+   else if(!ticket)update();
+   modal.showModal();
+ };
+ $('dismiss').onclick=()=>modal.close();
+ modal.oncancel=e=>{if(busy)e.preventDefault()};
+ form.onsubmit=async e=>{
+   e.preventDefault();
+   if(busy||done||preview())return;
+   const file=f.project.files[0];
+   if(!file||!file.size||file.size>10485760||!/[.]sb3$/i.test(file.name)){
+     status.textContent='🔴 請選擇 10 MB 以內的 .sb3 檔案。';return;
+   }
+   busy=true;send.disabled=$('dismiss').disabled=$('inputs').disabled=true;
+   status.textContent='上傳中，請留在這個畫面…';
+   const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),100000);
+   try{
+     const opts={signal:controller.signal,cache:'no-store',credentials:'omit'};
+     const cfg=await (await fetch(url+'?action=getConfig&t='+Date.now(),opts)).json();
+     if(cfg.version!==3)throw new Error('請老師先更新 V3 後台部署。');
+     if(cfg.config?.['網站模式']!=='正式認證')throw new Error('目前沒有開放認證繳交。');
+     const content=await new Promise((ok,no)=>{
+        const reader=new FileReader();reader.onload=()=>ok(reader.result.split(',')[1]);
+        reader.onerror=()=>no(new Error('讀取失敗，請重新選檔。'));reader.readAsDataURL(file);
+     });
+     if(!content.startsWith('UEsD'))throw new Error('請重新從 Scratch 儲存作品。');
+     if(!ticket)ticket=crypto.randomUUID().replaceAll('-','');
+     const payload={action:'examSubmit',ticket,className:f.classNameCode.value,seatNo:f.seatNo.value,
+       studentName:f.studentName.value.trim(),schoolNo:f.schoolNo.value,passcode:f.passcode.value,
+       level:f.level.value,fileName:file.name,fileBase64:content};
+     const reply=await (await fetch(url,{...opts,method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)})).json();
+     if(!reply.ok||reply.receipt!=='EX-'+ticket)throw new Error(reply.message||'未收到收件編號，請重試。');
+     done=true;form.reset();setMail();
+     status.textContent='🟢 繳交成功！'+payload.className+' 班 '+payload.seatNo+' 號，'+payload.level+'。收件編號 '+ticket.slice(0,8)+'。要再繳一次，請關閉後重新開啟。';
+   }catch(err){
+     status.textContent='🔴 '+(err.name==='Error'?err.message:'連線中斷或逾時，請在同一頁再按一次確認繳交。');
+   }finally{
+     clearTimeout(timer);busy=false;$('dismiss').disabled=$('inputs').disabled=false;send.disabled=done||preview();
+   }
+ };
+});
+</script>
 </body>
 </html>
