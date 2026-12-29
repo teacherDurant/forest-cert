@@ -69,7 +69,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  if(window===top)return;
  const url='https://script.google.com/macros/s/AKfycbySLIXtC3QOuakAM_EJujR-XAt0cxlnHcgrXlw205Au-gsDUozP-8AO1bn15u7fzqqq/exec', $=id=>document.getElementById(id);
  const form=$('uploadForm'), f=form.elements, modal=$('paper'), send=$('submitExam'), status=$('result');
- for(let n=501;n<=509;n++)f.classNameCode.add(new Option(n+' 班',n));
+ for(let n=501;n<=510;n++)f.classNameCode.add(new Option(n+' 班',n));
  for(let n=1;n<=35;n++)f.seatNo.add(new Option(n+' 號',String(n).padStart(2,'0')));
  ranks.forEach(([tier],i)=>f.level.add(new Option(tier,number(i)+' '+tier)));
  let busy=false, ticket='',done=false;
