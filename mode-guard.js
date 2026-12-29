@@ -27,13 +27,18 @@
     status.replaceChildren(h, p, b);
   }
   async function openPage(c, n) {
-    const mode = c['網站模式'];
+    // 預覽只會縮減功能，不能透過網址解鎖教學或解除維護。
+    const preview = page === 'index.html' && c['網站模式'] === '教學模式'
+      && new URLSearchParams(location.search).get('preview') === 'exam';
+    const mode = preview ? '正式認證' : c['網站模式'];
     if (mode !== '正式認證' && mode !== '教學模式') {
       message('目前暫停開放', '請等候老師通知再開始。');
       return;
     }
     if (mode === '教學模式' && !c['教學資源（自動）']) throw Error('missing resource');
     if (mode === showing && frame) {
+      const badge = frame.contentDocument?.querySelector('.live');
+      if (badge && mode === '正式認證') badge.textContent = preview ? '認證預覽' : '正式認證';
       frame.hidden = false;
       status.hidden = true;
       return;
@@ -65,6 +70,8 @@
       if (mode === '正式認證') {
         const name = view.contentDocument?.querySelector('#school');
         if (name && c['學校名稱']) name.textContent = c['學校名稱'];
+        const badge = view.contentDocument?.querySelector('.live');
+        if (badge) badge.textContent = preview ? '認證預覽' : '正式認證';
       }
     });
     if (html) view.srcdoc = html;
