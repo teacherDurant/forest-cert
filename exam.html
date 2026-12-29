@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>正式認證｜神秘森林大冒險</title>
+<link rel="stylesheet" href="exam.css?v=2">
+<script defer src="exam.js?v=2"></script>
+</head>
+<body class="exam" hidden>
+<header>
+  <div class="row"><div class="brand"><img src="logo.png" alt=""><div><strong id="school">龍安國小</strong><small>五年級 Scratch 程式能力認證</small></div></div>
+  <strong class="live">正式認證</strong></div>
+</header>
+<main class="wrap">
+  <section class="hero">
+    <div><h1>神秘森林大冒險</h1><p>從銅級開始，保留前面完成的功能，逐級加入新任務。</p></div>
+    <div class="art" aria-hidden="true"></div>
+    <div class="download"><a class="primary" download="神秘森林_全套圖檔.zip" href="./forest-images.zip"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>下載全部圖檔</a>
+    <button id="gallery">單張下載 · 19 張 SVG</button></div>
+  </section>
+  <div class="title"><h2>八階認證題目</h2><span>請獨立作答，記得儲存作品。</span></div>
+  <section class="board">
+    <nav id="levels" aria-label="選擇等級"></nav>
+    <article aria-live="polite">
+      <div class="ribbon"><span id="rank"></span><span id="count"></span></div>
+      <h2 id="task"></h2><ol id="tasks"></ol>
+      <div class="controls"><button id="prev">← 上一級</button><button id="next">下一級 →</button></div>
+    </article>
+  </section>
+</main>
+<dialog aria-labelledby="gallery-title">
+  <div class="row"><h2 id="gallery-title">選擇要下載的圖檔</h2><form method="dialog"><button>關閉 ✕</button></form></div>
+  <div id="files"></div>
+</dialog>
+</body>
+</html>
